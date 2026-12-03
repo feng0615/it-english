@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>常用連結 | 快速設定</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", "Noto Sans TC", sans-serif;
+      color: #27322e;
+      background: #f5f2eb;
+      font-synthesis: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 85% 4%, rgba(220, 232, 215, .72), transparent 34rem),
+        #f5f2eb;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page {
+      width: min(100% - 32px, 1160px);
+      margin: 0 auto;
+      padding: 20px 0 32px;
+    }
+
+    .hero,
+    .section-heading,
+    .link-card,
+    .link-actions {
+      display: flex;
+      align-items: center;
+    }
+
+    .hero {
+      padding: 14px 0 18px;
+    }
+
+    .title-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 36px);
+      letter-spacing: .02em;
+    }
+
+    .version-badge,
+    .version-changelog > summary {
+      color: #526a58;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .version-badge {
+      padding: 3px 8px;
+      border: 1px solid #d5dfd1;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .version-changelog {
+      position: relative;
+    }
+
+    .version-changelog > summary {
+      cursor: pointer;
+      list-style: none;
+      text-underline-offset: 3px;
+    }
+
+    .version-changelog > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .version-changelog > summary::after {
+      content: "⌄";
+      margin-left: 4px;
+    }
+
+    .version-changelog[open] > summary::after {
+      content: "⌃";
+    }
+
+    .version-changelog > summary:focus-visible {
+      outline: 2px solid #91aa96;
+      outline-offset: 3px;
+    }
+
+    .version-changelog-panel {
+      position: absolute;
+      z-index: 5;
+      top: calc(100% + 8px);
+      left: 0;
+      width: min(340px, calc(100vw - 32px));
+      padding: 12px;
+      border: 1px solid #dfe4dc;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(48, 62, 51, .12);
+    }
+
+    .version-changelog-title {
+      margin: 0 0 8px;
+      color: #45554a;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .version-changelog-list {
+      height: 24rem;
+      max-height: 70vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+      margin: 0;
+      padding-left: 20px;
+      color: #5e6961;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .version-changelog-list li + li {
+      margin-top: 8px;
+    }
+
+    .version-changelog-entry-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .version-changelog-version {
+      color: #42604c;
+    }
+
+    .version-changelog-date {
+      color: #89928b;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .version-changelog-list p {
+      margin: 3px 0 0;
+    }
+
+    .hero-copy {
+      max-width: 620px;
+      margin: 6px 0 0;
+      color: #68716b;
+      line-height: 1.7;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+    }
+
+    .panel {
+      padding: 16px;
+      border: 1px solid #e3e3dc;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .86);
+      box-shadow: 0 8px 22px rgba(48, 62, 51, .05);
+    }
+
+    .section-heading {
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .link-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .form-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(25, 36, 29, .45);
+      backdrop-filter: blur(2px);
+    }
+
+    .form-modal-overlay.active {
+      display: flex;
+    }
+
+    .form-modal-content {
+      width: min(100%, 520px);
+      max-height: min(90vh, 720px);
+      overflow-y: auto;
+      padding: 20px;
+      border: 1px solid #e3e3dc;
+      border-radius: 16px;
+      background: #fffefa;
+      box-shadow: 0 20px 50px rgba(25, 36, 29, .2);
+    }
+
+    .form-modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .form-modal-close {
+      flex: 0 0 auto;
+      min-width: 36px;
+      min-height: 36px;
+      border: 1px solid #d9dfd6;
+      border-radius: 9px;
+      background: #fff;
+      color: #526a58;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .link-count {
+      color: #7a827c;
+      font-size: 13px;
+    }
+
+    .link-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .link-column {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #e3e8df;
+      border-radius: 14px;
+      background: rgba(248, 250, 246, .8);
+      transition: border-color .15s ease, background-color .15s ease;
+    }
+
+    .link-column.is-drop-target {
+      border-color: #91aa96;
+      background: #eaf2e8;
+    }
+
+    .link-column-heading {
+      margin: 0 0 10px;
+      color: #526a58;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .link-list {
+      display: grid;
+      min-height: 120px;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .link-list:empty {
+      place-content: center;
+      border: 1px dashed #d9dfd6;
+      border-radius: 12px;
+      color: #89928b;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .link-list:empty::before {
+      content: "拖曳連結至此區";
+    }
+
+    .link-card {
+      position: relative;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid #e6e9e2;
+      border-radius: 12px;
+      background: #fff;
+      transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .link-card {
+      cursor: grab;
+    }
+
+    .link-card:hover,
+    .link-card:focus-within {
+      border-color: #b6cbb8;
+      background: #edf4eb;
+      box-shadow: 0 3px 10px rgba(48, 62, 51, .08);
+    }
+
+    .link-card:active {
+      cursor: grabbing;
+    }
+
+    .link-card.is-dragging {
+      opacity: .45;
+    }
+
+    .link-card.is-drop-target {
+      border-color: #91aa96;
+      background: #e2eee0;
+      box-shadow: 0 3px 12px rgba(48, 62, 51, .12);
+    }
+
+    .link-card--local {
+      border-left: 4px solid #2563eb;
+      background: #fbfdff;
+    }
+
+    .link-card--local:hover,
+    .link-card--local:focus-within {
+      border-color: #93c5fd;
+      border-left-color: #1d4ed8;
+      background: #f0f7ff;
+    }
+
+    .link-main {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 92px 10px 10px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .link-main:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #91aa96;
+      outline-offset: 3px;
+    }
+
+    .link-icon {
+      display: grid;
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 10px;
+      background: #eef3eb;
+      color: #54705a;
+      font-size: 16px;
+    }
+
+    .link-icon--local {
+      background: #e8f1fd;
+      color: #1d4ed8;
+      font-size: 14px;
+    }
+
+    .link-copy {
+      min-width: 0;
+    }
+
+    .link-title,
+    .link-url {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .link-title {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .link-title-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .link-tag-local {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      padding: 1px 7px;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .link-url {
+      max-width: 460px;
+      margin-top: 2px;
+      color: #78817b;
+      font-size: 11px;
+    }
+
+    .link-actions {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto;
+      margin-left: auto;
+      gap: 6px;
+    }
+
+    .link-actions .button-icon {
+      display: grid;
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+      min-height: 36px;
+      place-items: center;
+      padding: 0;
+    }
+
+    .button-icon svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .form-actions .button-icon {
+      display: grid;
+      width: 40px;
+      min-width: 40px;
+      height: 40px;
+      min-height: 40px;
+      place-items: center;
+      padding: 0;
+    }
+
+    .button {
+      min-height: 34px;
+      padding: 7px 10px;
+      border: 1px solid #d9dfd6;
+      border-radius: 9px;
+      background: #fff;
+      color: #42584a;
+      cursor: pointer;
+    }
+
+    .button:hover {
+      background: #f3f6f1;
+    }
+
+    .button-primary {
+      border-color: #42604c;
+      background: #42604c;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .button-primary:hover {
+      background: #344f3d;
+    }
+
+    .button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .button-danger {
+      color: #9a4f45;
+    }
+
+    .button-danger:hover {
+      background: #fff4f1;
+    }
+
+    .form-fields {
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #45554a;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid #d9dfd6;
+      border-radius: 9px;
+      background: #fff;
+      color: #27322e;
+    }
+
+    input::placeholder {
+      color: #9aa19b;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .form-note {
+      margin: 10px 0 0;
+      color: #78817b;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .empty-state {
+      padding: 20px 14px;
+      border: 1px dashed #d9dfd6;
+      border-radius: 15px;
+      color: #78817b;
+      text-align: center;
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .status {
+      min-height: 18px;
+      margin: 8px 0 0;
+      color: #42604c;
+      font-size: 12px;
+    }
+
+    .status-error {
+      color: #a33f35;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    fieldset:disabled {
+      opacity: .6;
+    }
+
+    @media (max-width: 740px) {
+      .page {
+        width: min(100% - 24px, 600px);
+        padding-top: 12px;
+        padding-bottom: 24px;
+      }
+
+      .hero {
+        padding: 12px 0 16px;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 14px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .link-columns {
+        grid-template-columns: 1fr;
+      }
+
+      .link-main {
+        padding-right: 84px;
+      }
+
+      .link-actions {
+        gap: 4px;
+      }
+
+      .link-actions .button {
+        width: 34px;
+        min-width: 34px;
+        height: 34px;
+        min-height: 34px;
+        padding: 0;
+      }
+
+      .link-url {
+        max-width: min(42vw, 220px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <div class="title-line">
+          <h1 id="page-title">常用連結，一頁收好。</h1>
+          <span class="version-badge">版本v1.5.2</span>
+          <details class="version-changelog">
+            <summary>更新日誌</summary>
+            <div class="version-changelog-panel">
+              <p class="version-changelog-title">版本異動紀錄</p>
+              <ol class="version-changelog-list">
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.5.2</strong>
+                    <time class="version-changelog-date" datetime="2026-12-03">2026-12-03</time>
+                  </div>
+                  <p>將編輯視窗中的儲存與取消按鈕改為圖示，並保留無障礙名稱。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.5.1</strong>
+                    <time class="version-changelog-date" datetime="2026-12-03">2026-12-03</time>
+                  </div>
+                  <p>將快速連結的編輯與刪除按鈕改為圖示，並保留無障礙名稱。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.5.0</strong>
+                    <time class="version-changelog-date" datetime="2026-12-03">2026-12-03</time>
+                  </div>
+                  <p>快速連結分為左右兩區，支援拖曳排序與跨區移動。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.4.0</strong>
+                    <time class="version-changelog-date" datetime="2026-12-03">2026-12-03</time>
+                  </div>
+                  <p>將「新增快速連結」移至清單標題旁，點選後以彈出視窗輸入資料。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.3.6</strong>
+                    <time class="version-changelog-date" datetime="2026-12-01">2026-12-01</time>
+                  </div>
+                  <p>將預設快速連結獨立保存於 quick-links.json，首次載入時從 JSON 讀取。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.3.5</strong>
+                    <time class="version-changelog-date" datetime="2026-11-25">2026-11-25</time>
+                  </div>
+                  <p>本機連結增加專屬視覺識別（本機徽章、電腦圖示與側邊藍色標示），便於區隔雲端與本機資源。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.3.4</strong>
+                    <time class="version-changelog-date" datetime="2026-11-25">2026-11-25</time>
+                  </div>
+                  <p>支援新增本機端網址（file:/// 或本機磁碟路徑），並在線上瀏覽器中提供複製輔助提示。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.3.3</strong>
+                    <time class="version-changelog-date" datetime="2026-11-03">2026-11-03</time>
+                  </div>
+                  <p>更新日誌固定顯示約 20 行，超出內容可垂直捲動查看。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.3.2</strong>
+                    <time class="version-changelog-date" datetime="2026-11-03">2026-11-03</time>
+                  </div>
+                  <p>將瀏覽器分頁標題改為「常用連結 | 快速設定」。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.3.1</strong>
+                    <time class="version-changelog-date" datetime="2026-11-03">2026-11-03</time>
+                  </div>
+                  <p>改為以滑鼠拖曳快速連結列調整順序，並保存至目前瀏覽器。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.3.0</strong>
+                    <time class="version-changelog-date" datetime="2026-11-03">2026-11-03</time>
+                  </div>
+                  <p>新增快速連結上移／下移排序，調整後順序會儲存在目前瀏覽器。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.2.0</strong>
+                    <time class="version-changelog-date" datetime="2026-11-03">2026-11-03</time>
+                  </div>
+                  <p>改用 localStorage 依瀏覽器設定檔保存快速連結；不再下載更新版 HTML。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.1.0</strong>
+                    <time class="version-changelog-date" datetime="2026-11-03">2026-11-03</time>
+                  </div>
+                  <p>調換快速連結與新增表單的位置，並將新增快速連結區塊改為預設收合。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.0.1</strong>
+                    <time class="version-changelog-date" datetime="2026-11-03">2026-11-03</time>
+                  </div>
+                  <p>修正相對連結在手機預覽器的 srcdoc 環境中無法載入快速連結清單的問題。</p>
+                </li>
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.0.0</strong>
+                    <time class="version-changelog-date" datetime="2026-11-03">2026-11-03</time>
+                  </div>
+                  <p>快速連結管理初始版本，支援新增、編輯、刪除、整列開啟與 HTML 下載保存。</p>
+                </li>
+              </ol>
+            </div>
+          </details>
+        </div>
+        <p class="hero-copy">整理旅途中常用的網站與工具，點選即可在新分頁開啟。</p>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel" aria-labelledby="links-heading">
+        <div class="section-heading">
+          <div class="link-heading">
+            <h2 id="links-heading">快速連結</h2>
+            <button class="button button-primary" id="open-form-button" type="button" disabled="">新增快速連結</button>
+          </div>
+          <span class="link-count" id="link-count">0 個連結</span>
+        </div>
+        <div class="link-columns">
+          <section class="link-column" data-column="left" aria-labelledby="left-column-heading">
+            <h3 class="link-column-heading" id="left-column-heading">左側區塊</h3>
+            <ul class="link-list" id="link-list-left"></ul>
+          </section>
+          <section class="link-column" data-column="right" aria-labelledby="right-column-heading">
+            <h3 class="link-column-heading" id="right-column-heading">右側區塊</h3>
+            <ul class="link-list" id="link-list-right"></ul>
+          </section>
+        </div>
+        <p class="empty-state" id="empty-state" hidden="">目前沒有快速連結，請點選「新增快速連結」按鈕建立第一個連結。</p>
+        <p class="status" id="list-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div class="form-modal-overlay" id="form-panel" aria-hidden="true">
+      <section class="form-modal-content" role="dialog" aria-modal="true" aria-labelledby="form-heading">
+        <div class="form-modal-header">
+          <h2 id="form-heading">新增快速連結</h2>
+          <button class="form-modal-close" id="close-form-button" type="button" aria-label="關閉">×</button>
+        </div>
+        <form id="link-form">
+          <fieldset id="link-fields">
+            <div class="form-fields">
+              <div>
+                <label for="link-title">連結名稱</label>
+                <input id="link-title" name="title" type="text" maxlength="80" autocomplete="off" placeholder="例如：航空公司官網" required="">
+              </div>
+              <div>
+                <label for="link-url">網址</label>
+                <input id="link-url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com 或 file:///..." required="">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="button button-primary button-icon" id="save-button" type="submit" aria-label="新增連結" title="新增連結"></button>
+              <button class="button button-icon" id="cancel-button" type="button" aria-label="取消編輯" title="取消編輯" hidden=""></button>
+            </div>
+          </fieldset>
+          <p class="form-note">支援 HTTP／HTTPS、本機網址（如 file:///... 或 C:\...），或同資料夾內的相對連結。連結設定儲存在目前瀏覽器設定檔，不會同步到其他瀏覽器或裝置。</p>
+          <p class="status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const storageKey = "traveling-plan.quick-links.v1";
+      const linkLists = {
+        left: document.getElementById("link-list-left"),
+        right: document.getElementById("link-list-right")
+      };
+      const linkColumns = document.querySelectorAll(".link-column");
+      const linkCount = document.getElementById("link-count");
+      const emptyState = document.getElementById("empty-state");
+      const listStatus = document.getElementById("list-status");
+      const formPanel = document.getElementById("form-panel");
+      const openFormButton = document.getElementById("open-form-button");
+      const closeFormButton = document.getElementById("close-form-button");
+      const form = document.getElementById("link-form");
+      const fields = document.getElementById("link-fields");
+      const titleInput = document.getElementById("link-title");
+      const urlInput = document.getElementById("link-url");
+      const formHeading = document.getElementById("form-heading");
+      const formStatus = document.getElementById("form-status");
+      const saveButton = document.getElementById("save-button");
+      const cancelButton = document.getElementById("cancel-button");
+      saveButton.appendChild(createIcon("save"));
+      cancelButton.appendChild(createIcon("cancel"));
+      let links = [];
+      let editingId = null;
+      let formModalOpener = null;
+      let draggedLinkId = null;
+      let isReady = false;
+
+      function getSafeUrl(value) {
+        if (typeof value !== "string") {
+          return null;
+        }
+
+        let candidate = value.trim();
+        if (!candidate || /[\u0000-\u001f\u007f]/.test(candidate)) {
+          return null;
+        }
+
+        // 支援 Windows 本機路徑（例如 C:\... 或 C:/...），自動轉換為標準 file:/// 格式
+        if (/^[a-zA-Z]:[\\/]/.test(candidate)) {
+          candidate = "file:///" + candidate.replace(/\\/g, "/");
+        }
+
+        // 支援 HTTP / HTTPS 網址
+        if (/^https?:\/\//i.test(candidate)) {
+          try {
+            const parsed = new URL(candidate);
+            return parsed.protocol === "http:" || parsed.protocol === "https:"
+              ? candidate
+              : null;
+          } catch {
+            return null;
+          }
+        }
+
+        // 支援本機 file:/// 協定網址
+        if (/^file:\/\//i.test(candidate)) {
+          try {
+            const parsed = new URL(candidate);
+            return parsed.protocol === "file:" ? candidate : null;
+          } catch {
+            return candidate;
+          }
+        }
+
+        // 禁止其他危險協定（如 javascript:、data:、vbscript:）或協定相對網址（//）
+        if (/^[a-z][a-z\d+.-]*:/i.test(candidate) || candidate.startsWith("//")
+          || candidate.includes("\\") || candidate.startsWith("/")) {
+          return null;
+        }
+
+        // 相對路徑檢查
+        const path = candidate.split(/[?#]/, 1)[0];
+        if (path.split("/").includes("..")) {
+          return null;
+        }
+
+        return candidate;
+      }
+
+      function normalizeLink(item, index) {
+        if (!item || typeof item.id !== "string" || typeof item.title !== "string" || typeof item.url !== "string") {
+          throw new Error("快速連結資料格式不正確。");
+        }
+
+        const title = item.title.trim();
+        const url = getSafeUrl(item.url);
+        if (!item.id || !title || !url) {
+          throw new Error("快速連結包含空白欄位或不安全的網址。");
+        }
+
+        const column = item.column === "left" || item.column === "right"
+          ? item.column
+          : index % 2 === 0 ? "left" : "right";
+
+        return { id: item.id, title, url, column };
+      }
+
+      async function loadLinks() {
+        const saved = localStorage.getItem(storageKey);
+        let parsed;
+        if (saved === null) {
+          const response = await fetch("./quick-links.json");
+          if (!response.ok) {
+            throw new Error("無法載入 quick-links.json。");
+          }
+          parsed = await response.json();
+        } else {
+          parsed = JSON.parse(saved);
+        }
+
+        if (!Array.isArray(parsed)) {
+          throw new Error("快速連結資料格式不正確。");
+        }
+
+        const normalizedLinks = parsed.map(normalizeLink);
+        if (saved === null) {
+          localStorage.setItem(storageKey, JSON.stringify(normalizedLinks));
+        }
+        return normalizedLinks;
+      }
+
+      function setStatus(element, message, isError = false) {
+        element.textContent = message;
+        element.classList.toggle("status-error", isError);
+      }
+
+      function persistLinks(nextLinks, statusElement) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(nextLinks));
+          return true;
+        } catch {
+          setStatus(statusElement, "無法儲存快速連結，請確認瀏覽器允許本機儲存。", true);
+          return false;
+        }
+      }
+
+      function createElement(tagName, className, text) {
+        const element = document.createElement(tagName);
+        if (className) {
+          element.className = className;
+        }
+        if (text !== undefined) {
+          element.textContent = text;
+        }
+        return element;
+      }
+
+      function createIcon(name) {
+        const svgNamespace = "http://www.w3.org/2000/svg";
+        const icon = document.createElementNS(svgNamespace, "svg");
+        const pathDefinitions = name === "edit"
+          ? ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"]
+          : name === "delete"
+            ? ["M3 6h18", "M8 6V4h8v2", "m19 6-1 14H6L5 6", "M10 11v5", "M14 11v5"]
+            : name === "save"
+              ? ["M5 3h12l4 4v14H3V3h2Z", "M7 3v6h10V3", "M7 21v-8h10v8"]
+              : ["M18 6 6 18", "m6 6 12 12"];
+
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("aria-hidden", "true");
+        icon.setAttribute("focusable", "false");
+        for (const definition of pathDefinitions) {
+          const path = document.createElementNS(svgNamespace, "path");
+          path.setAttribute("d", definition);
+          icon.appendChild(path);
+        }
+        return icon;
+      }
+
+      function renderLinks() {
+        for (const list of Object.values(linkLists)) {
+          list.replaceChildren();
+        }
+        linkCount.textContent = `${links.length} 個連結 · 可拖曳排序或移至另一區`;
+        emptyState.hidden = links.length > 0;
+
+        for (const link of links) {
+          const linkList = linkLists[link.column];
+          const item = document.createElement("li");
+          const card = createElement("div", "link-card");
+          const anchor = createElement("a", "link-main");
+          const safeUrl = getSafeUrl(link.url);
+          const isLocal = Boolean(safeUrl && /^file:\/\//i.test(safeUrl));
+
+          const icon = createElement("span", `link-icon${isLocal ? " link-icon--local" : ""}`, isLocal ? "💻" : "↗");
+          const copy = createElement("span", "link-copy");
+          const title = createElement("span", "link-title");
+          const titleText = createElement("span", "link-title-text", link.title);
+          title.appendChild(titleText);
+
+          if (isLocal) {
+            card.classList.add("link-card--local");
+            const badge = createElement("span", "link-tag-local", "本機");
+            title.appendChild(badge);
+          }
+
+          const url = createElement("span", "link-url", link.url);
+          copy.appendChild(title);
+          copy.appendChild(url);
+          const actions = createElement("div", "link-actions");
+          const editButton = createElement("button", "button button-icon", "");
+          const deleteButton = createElement("button", "button button-danger button-icon", "");
+          editButton.setAttribute("aria-label", `編輯：${link.title}`);
+          editButton.title = "編輯";
+          editButton.appendChild(createIcon("edit"));
+          deleteButton.setAttribute("aria-label", `刪除：${link.title}`);
+          deleteButton.title = "刪除";
+          deleteButton.appendChild(createIcon("delete"));
+
+          item.draggable = true;
+          anchor.href = safeUrl || "#";
+          anchor.draggable = false;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+          anchor.setAttribute("aria-label", `在新分頁開啟：${link.title}`);
+
+          if (safeUrl && /^file:\/\//i.test(safeUrl)) {
+            anchor.addEventListener("click", () => {
+              if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+                if (navigator.clipboard?.writeText) {
+                  navigator.clipboard.writeText(safeUrl).catch(() => {});
+                }
+                setStatus(listStatus, "已複製本機路徑至剪貼簿。因瀏覽器安全限制，線上網頁無法直接點開本機檔案，請在新分頁網址列貼上並前往。");
+              }
+            });
+          }
+          icon.setAttribute("aria-hidden", "true");
+          editButton.type = "button";
+          deleteButton.type = "button";
+          editButton.addEventListener("click", () => beginEdit(link, editButton));
+          deleteButton.addEventListener("click", () => deleteLink(link));
+          item.addEventListener("dragstart", event => {
+            if (event.target.closest("button")) {
+              event.preventDefault();
+              return;
+            }
+            draggedLinkId = link.id;
+            card.classList.add("is-dragging");
+            if (event.dataTransfer) {
+              event.dataTransfer.effectAllowed = "move";
+              event.dataTransfer.setData("text/plain", link.id);
+            }
+          });
+          item.addEventListener("dragover", event => {
+            if (!draggedLinkId) {
+              return;
+            }
+            event.preventDefault();
+            if (event.dataTransfer) {
+              event.dataTransfer.dropEffect = "move";
+            }
+            if (draggedLinkId !== link.id) {
+              card.classList.add("is-drop-target");
+            }
+          });
+          item.addEventListener("dragleave", event => {
+            if (!item.contains(event.relatedTarget)) {
+              card.classList.remove("is-drop-target");
+            }
+          });
+          item.addEventListener("drop", event => {
+            event.preventDefault();
+            event.stopPropagation();
+            const sourceId = event.dataTransfer?.getData("text/plain") || draggedLinkId;
+            if (!sourceId) {
+              return;
+            }
+            const bounds = card.getBoundingClientRect();
+            reorderLinks(sourceId, link.id, event.clientY > bounds.top + bounds.height / 2, link.column);
+          });
+          item.addEventListener("dragend", () => {
+            draggedLinkId = null;
+            document.querySelectorAll(".is-dragging, .is-drop-target").forEach(element => {
+              element.classList.remove("is-dragging", "is-drop-target");
+            });
+          });
+
+          copy.append(title, url);
+          anchor.append(icon, copy);
+          actions.append(editButton, deleteButton);
+          card.append(anchor, actions);
+          item.append(card);
+          linkList.append(item);
+        }
+      }
+
+      function resetForm() {
+        form.reset();
+        editingId = null;
+        formHeading.textContent = "新增快速連結";
+        saveButton.setAttribute("aria-label", "新增連結");
+        saveButton.title = "新增連結";
+        cancelButton.hidden = true;
+        setStatus(formStatus, "");
+      }
+
+      function openFormModal(opener = openFormButton) {
+        formModalOpener = opener instanceof HTMLElement ? opener : openFormButton;
+        formPanel.classList.add("active");
+        formPanel.setAttribute("aria-hidden", "false");
+        titleInput.focus();
+      }
+
+      function closeFormModal() {
+        formPanel.classList.remove("active");
+        formPanel.setAttribute("aria-hidden", "true");
+        resetForm();
+        const opener = formModalOpener?.isConnected ? formModalOpener : openFormButton;
+        opener.focus();
+        formModalOpener = null;
+      }
+
+      function beginEdit(link, opener) {
+        editingId = link.id;
+        titleInput.value = link.title;
+        urlInput.value = link.url;
+        formHeading.textContent = "編輯快速連結";
+        saveButton.setAttribute("aria-label", "儲存變更");
+        saveButton.title = "儲存變更";
+        cancelButton.hidden = false;
+        setStatus(formStatus, "");
+        openFormModal(opener);
+      }
+
+      function reorderLinks(sourceId, targetId, insertAfter, targetColumn) {
+        if (sourceId === targetId) {
+          return;
+        }
+
+        const fromIndex = links.findIndex(link => link.id === sourceId);
+        if (fromIndex < 0 || (targetColumn !== "left" && targetColumn !== "right")) {
+          return;
+        }
+
+        const nextLinks = [...links];
+        const [sourceLink] = nextLinks.splice(fromIndex, 1);
+        const movedLink = { ...sourceLink, column: targetColumn };
+        let insertionIndex;
+        if (targetId) {
+          const targetIndex = nextLinks.findIndex(link => link.id === targetId);
+          if (targetIndex < 0) {
+            return;
+          }
+          insertionIndex = targetIndex + (insertAfter ? 1 : 0);
+        } else {
+          insertionIndex = nextLinks.reduce(
+            (lastIndex, link, index) => link.column === targetColumn ? index + 1 : lastIndex,
+            nextLinks.length
+          );
+        }
+        nextLinks.splice(insertionIndex, 0, movedLink);
+        if (nextLinks.every((link, index) =>
+          link.id === links[index].id && link.column === links[index].column)) {
+          return;
+        }
+
+        if (!persistLinks(nextLinks, listStatus)) {
+          return;
+        }
+
+        draggedLinkId = null;
+        document.querySelectorAll(".is-dragging, .is-drop-target").forEach(element => {
+          element.classList.remove("is-dragging", "is-drop-target");
+        });
+        links = nextLinks;
+        renderLinks();
+        setStatus(listStatus, "已調整順序並儲存至目前瀏覽器。");
+      }
+
+      for (const column of linkColumns) {
+        column.addEventListener("dragover", event => {
+          if (!draggedLinkId) {
+            return;
+          }
+          event.preventDefault();
+          if (event.dataTransfer) {
+            event.dataTransfer.dropEffect = "move";
+          }
+          column.classList.add("is-drop-target");
+        });
+        column.addEventListener("dragleave", event => {
+          if (!column.contains(event.relatedTarget)) {
+            column.classList.remove("is-drop-target");
+          }
+        });
+        column.addEventListener("drop", event => {
+          event.preventDefault();
+          if (event.target.closest(".link-card")) {
+            return;
+          }
+          const sourceId = event.dataTransfer?.getData("text/plain") || draggedLinkId;
+          if (sourceId) {
+            reorderLinks(sourceId, null, false, column.dataset.column);
+          }
+          column.classList.remove("is-drop-target");
+        });
+      }
+
+      function deleteLink(link) {
+        if (!window.confirm(`確定要刪除「${link.title}」嗎？`)) {
+          return;
+        }
+
+        const nextLinks = links.filter(item => item.id !== link.id);
+        if (!persistLinks(nextLinks, listStatus)) {
+          return;
+        }
+
+        links = nextLinks;
+        if (editingId === link.id) {
+          resetForm();
+        }
+        renderLinks();
+        setStatus(listStatus, "已刪除快速連結並儲存至目前瀏覽器。");
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const title = titleInput.value.trim();
+        const url = getSafeUrl(urlInput.value);
+
+        if (!title) {
+          setStatus(formStatus, "請輸入連結名稱。", true);
+          titleInput.focus();
+          return;
+        }
+        if (!url) {
+          setStatus(formStatus, "請輸入有效的 HTTP／HTTPS 網址、本機端網址（file:///... 或 C:\\...）或同資料夾相對連結。", true);
+          urlInput.focus();
+          return;
+        }
+
+        const wasEditing = editingId !== null;
+        const existingLink = editingId ? links.find(link => link.id === editingId) : null;
+        const leftCount = links.filter(link => link.column === "left").length;
+        const rightCount = links.length - leftCount;
+        const savedLink = {
+          id: editingId || (window.crypto?.randomUUID?.() ?? `link-${Date.now()}-${Math.random().toString(36).slice(2)}`),
+          title,
+          url,
+          column: existingLink?.column ?? (leftCount <= rightCount ? "left" : "right")
+        };
+        const nextLinks = editingId
+          ? links.map(link => link.id === editingId ? savedLink : link)
+          : [...links, savedLink];
+
+        if (!persistLinks(nextLinks, formStatus)) {
+          return;
+        }
+
+        links = nextLinks;
+        renderLinks();
+        setStatus(
+          listStatus,
+          `${wasEditing ? "已更新" : "已新增"}快速連結，並儲存至目前瀏覽器。`
+        );
+        closeFormModal();
+      });
+
+      openFormButton.addEventListener("click", () => {
+        if (!isReady) {
+          return;
+        }
+        resetForm();
+        openFormModal(openFormButton);
+      });
+      closeFormButton.addEventListener("click", closeFormModal);
+      cancelButton.addEventListener("click", closeFormModal);
+      formPanel.addEventListener("click", event => {
+        if (event.target === formPanel) {
+          closeFormModal();
+        }
+      });
+      window.addEventListener("keydown", event => {
+        if (!formPanel.classList.contains("active")) {
+          return;
+        }
+
+        if (event.key === "Escape") {
+          closeFormModal();
+          return;
+        }
+
+        if (event.key === "Tab") {
+          const focusableElements = formPanel.querySelectorAll(
+            "button:not(:disabled):not([hidden]), input:not(:disabled)"
+          );
+          const firstElement = focusableElements[0];
+          const lastElement = focusableElements[focusableElements.length - 1];
+          if (event.shiftKey && document.activeElement === firstElement) {
+            event.preventDefault();
+            lastElement.focus();
+          } else if (!event.shiftKey && document.activeElement === lastElement) {
+            event.preventDefault();
+            firstElement.focus();
+          }
+        }
+      });
+
+      async function initializeLinks() {
+        try {
+          links = await loadLinks();
+          isReady = true;
+          openFormButton.disabled = false;
+          renderLinks();
+        } catch {
+          fields.disabled = true;
+          openFormButton.disabled = true;
+          setStatus(listStatus, "無法讀取快速連結；請確認以 HTTP／HTTPS 開啟頁面，並檢查 quick-links.json 與本機儲存資料。", true);
+        }
+
+        if (!isReady) {
+          linkCount.textContent = "資料無法載入";
+        }
+      }
+
+      initializeLinks();
+    })();
+  </script></body></html>
