@@ -6,8 +6,90 @@
   <title>日語平假名五十音學習</title>
   <style>
     :root {
-      --primary-color: #3b82f6;
-      --primary-hover: #2563eb;
+      /* 預設為聖誕風格：經典西洋童話（聖誕紅 + 冬青長青綠 + 霜雪白） */
+      --primary-color: #dc2626; /* 經典聖誕紅 */
+      --primary-hover: #b91c1c;
+      --secondary-green: #15803d; /* 冬青常青綠 */
+      --secondary-green-hover: #166534;
+      --accent-gold: #d97706; /* 鈴鐺暖金 */
+      --bg-color: #fdf8f8; /* 暖冬微霜雪底色 */
+      --card-bg: #ffffff;
+      --text-color: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #fca5a5; /* 聖誕暖紅邊框 */
+      --active-tab: #fee2e2;
+    }
+
+    /* 新年風格：日本正月御祝（華貴金箔暖金 + 和紙米白 + 神社古典金褐，徹底告別聖誕紅綠配） */
+    html[data-theme="newyear"] {
+      --primary-color: #b45309; /* 琉璃金箔金（核心主色） */
+      --primary-hover: #92400e;
+      --secondary-green: #047857; /* 松竹青竹綠 */
+      --secondary-green-hover: #065f46;
+      --accent-gold: #f59e0b; /* 燦爛迎春亮金 */
+      --bg-color: #fffdf5; /* 和紙象牙米金底色 */
+      --card-bg: #ffffff;
+      --text-color: #292524;
+      --text-muted: #78716c;
+      --border-color: #fde68a; /* 暖金箔邊框（告別粉紅！） */
+      --active-tab: #fef3c7; /* 暖金選中色 */
+    }
+
+    html[data-theme="newyear"] .tab-btn.active {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      border-color: #b45309;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
+      color: #ffffff;
+    }
+
+    html[data-theme="newyear"] .grid-header {
+      background-color: #fef3c7;
+      color: #78350f;
+    }
+
+    html[data-theme="newyear"] .kana-cell:hover {
+      border-color: #d97706;
+      background-color: #fffbeb;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.15);
+    }
+
+    /* 楓葉秋景風格 */
+    html[data-theme="autumn"] {
+      --primary-color: #c2410c;
+      --primary-hover: #9a3412;
+      --secondary-green: #854d0e;
+      --secondary-green-hover: #713f12;
+      --accent-gold: #b45309;
+      --bg-color: #fffbf5;
+      --card-bg: #ffffff;
+      --text-color: #292524;
+      --text-muted: #78716c;
+      --border-color: #fed7aa;
+      --active-tab: #ffedd5;
+    }
+
+    /* 雪天冬日風格 */
+    html[data-theme="snow"] {
+      --primary-color: #0284c7;
+      --primary-hover: #0369a1;
+      --secondary-green: #0d9488;
+      --secondary-green-hover: #0f766e;
+      --accent-gold: #0284c7;
+      --bg-color: #f0f9ff;
+      --card-bg: #ffffff;
+      --text-color: #0f172a;
+      --text-muted: #475569;
+      --border-color: #bae6fd;
+      --active-tab: #e0f2fe;
+    }
+
+    /* 經典和風風格 */
+    html[data-theme="classic"] {
+      --primary-color: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary-green: #059669;
+      --secondary-green-hover: #047857;
+      --accent-gold: #d97706;
       --bg-color: #f8fafc;
       --card-bg: #ffffff;
       --text-color: #1e293b;
@@ -46,6 +128,14 @@
       color: #0f172a;
     }
 
+    .header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 4px 0 12px;
+    }
+
     header p {
       color: var(--text-muted);
       font-size: 0.95rem;
@@ -74,11 +164,662 @@
       background-color: var(--primary-color);
       color: white;
       border-color: var(--primary-color);
-      box-shadow: 0 2px 4px rgba(59, 130, 246, 0.25);
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+    }
+
+    /* 飄雪效果容器 */
+    .snow-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -24px;
+      color: #93c5fd;
+      opacity: 0.85;
+      user-select: none;
+      animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    .snow-toggle-btn {
+      font-size: 0.78rem;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 9999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 600;
+    }
+
+    .snow-toggle-btn:hover {
+      background: #fee2e2;
+      border-color: #f87171;
+    }
+
+    /* 聖誕頂部裝飾元素 */
+    .christmas-decoration {
+      font-size: 1.35rem;
+      letter-spacing: 6px;
+      margin-bottom: 6px;
+      user-select: none;
+      animation: pulseGlow 2.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { opacity: 0.8; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1.02); }
+    }
+
+    /* 聖誕專題學習區塊 */
+    .christmas-section {
+      background: linear-gradient(135deg, #fff5f5 0%, #f0fdf4 100%);
+      border: 2px solid #fca5a5;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.08);
+      position: relative;
+    }
+
+    .christmas-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .christmas-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .christmas-badge {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      box-shadow: 0 2px 4px rgba(220, 38, 38, 0.3);
+    }
+
+    .christmas-title-group h2 {
+      font-size: 1.25rem;
+      color: #991b1b;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .christmas-title-group h2 span {
+      font-size: 0.9rem;
+      color: #15803d;
+      font-weight: normal;
+    }
+
+    .christmas-action-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-xmas-quiz {
+      background-color: var(--secondary-green);
+      color: #ffffff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(21, 128, 61, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-xmas-quiz:hover {
+      background-color: var(--secondary-green-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-xmas-toggle {
+      background: transparent;
+      border: 1px solid #fca5a5;
+      color: #b91c1c;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-xmas-toggle:hover {
+      background: #fee2e2;
+    }
+
+    .btn-xmas-setting {
+      background: transparent;
+      border: 1px solid #fed7aa;
+      color: #b45309;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-xmas-setting:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    /* 新年專題學習區塊（和風金箔御祝風格） */
+    .newyear-section {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fff7ed 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(217, 119, 6, 0.12);
+      position: relative;
+    }
+
+    .newyear-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .newyear-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .newyear-badge {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #78350f;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      box-shadow: 0 2px 4px rgba(217, 119, 6, 0.3);
+      border: 1px solid #fbbf24;
+    }
+
+    .newyear-title-group h2 {
+      font-size: 1.25rem;
+      color: #78350f;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .newyear-title-group h2 span {
+      font-size: 0.9rem;
+      color: #92400e;
+      font-weight: normal;
+    }
+
+    .newyear-action-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-ny-quiz {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #78350f;
+      border: 1px solid #fbbf24;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(217, 119, 6, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-ny-quiz:hover {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .btn-ny-toggle {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ny-toggle:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    .btn-ny-setting {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      color: #b45309;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ny-setting:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    .newyear-trivia {
+      background: #ffffff;
+      border: 1px dashed #f59e0b;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #78350f;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .newyear-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .newyear-card {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-top: 3px solid #d97706;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+    }
+
+    .newyear-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(217, 119, 6, 0.18);
+      border-color: #d97706;
+      background: #fffdf5;
+    }
+
+    .newyear-card.playing {
+      transform: scale(0.98);
+      background-color: #fef3c7;
+      border-color: #d97706;
+    }
+
+    .newyear-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .newyear-card-word {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #78350f;
+    }
+
+    .newyear-card-icon {
+      font-size: 1.35rem;
+    }
+
+    .newyear-card-kana {
+      font-size: 0.85rem;
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    .newyear-card-romaji {
+      font-size: 0.75rem;
+      color: #78716c;
+    }
+
+    .newyear-card-meaning {
+      font-size: 0.88rem;
+      color: #292524;
+      font-weight: 500;
+      margin-top: 4px;
+      border-top: 1px dashed #fef3c7;
+      padding-top: 4px;
+    }
+
+    /* 版面風格設定按鈕與彈窗樣式 */
+    .theme-config-open-btn {
+      font-size: 0.78rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      border-radius: 9999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 600;
+    }
+
+    .theme-config-open-btn:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    .theme-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .theme-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #ffffff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .theme-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border-color: #cbd5e1;
+    }
+
+    .theme-card.active {
+      border-color: var(--primary-color);
+      background-color: #fffaf0;
+      box-shadow: 0 0 0 2px var(--primary-color);
+    }
+
+    .theme-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .theme-card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-card-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: var(--primary-color);
+      color: #ffffff;
+    }
+
+    .theme-card-colors {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin: 4px 0;
+    }
+
+    .theme-color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .theme-card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* 排程設定彈窗樣式 */
+    .schedule-config-open-btn {
+      font-size: 0.78rem;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #b45309;
+      border-radius: 9999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 600;
+    }
+
+    .schedule-config-open-btn:hover {
+      background: #fde68a;
+      border-color: #f59e0b;
+    }
+
+    .schedule-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .schedule-form-group label {
+      font-size: 0.92rem;
+      color: #334155;
+    }
+
+    .schedule-date-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-color);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .schedule-date-input:focus {
+      border-color: var(--primary-color);
+    }
+
+    .schedule-status-notice {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .schedule-status-notice.active {
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .schedule-status-notice.inactive {
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .btn-reset-schedule {
+      background: none;
+      border: 1px dashed #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset-schedule:hover {
+      border-color: #dc2626;
+      color: #dc2626;
+    }
+
+    .btn-cancel-schedule {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-save-schedule {
+      background: var(--primary-color);
+      border: none;
+      color: #ffffff;
+      padding: 6px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25);
+    }
+
+    .btn-save-schedule:hover {
+      background: var(--primary-hover);
+    }
+      background: #fee2e2;
+    }
+
+    .christmas-trivia {
+      background: #ffffff;
+      border: 1px dashed #f87171;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #475569;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .christmas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .christmas-card {
+      background: #ffffff;
+      border: 1px solid #fed7aa;
+      border-top: 3px solid #dc2626;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+    }
+
+    .christmas-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.15);
+      border-color: #dc2626;
+      background: #fffafa;
+    }
+
+    .christmas-card.playing {
+      transform: scale(0.98);
+      background-color: #fef2f2;
+      border-color: #dc2626;
+    }
+
+    .christmas-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .christmas-card-word {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #b91c1c;
+    }
+
+    .christmas-card-icon {
+      font-size: 1.35rem;
+    }
+
+    .christmas-card-kana {
+      font-size: 0.85rem;
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .christmas-card-romaji {
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    .christmas-card-meaning {
+      font-size: 0.88rem;
+      color: #1e293b;
+      font-weight: 500;
+      margin-top: 4px;
+      border-top: 1px dashed #f1f5f9;
+      padding-top: 4px;
+    }
+
+    .learn-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+      align-items: start;
+      gap: 16px;
     }
 
     /* 五十音圖格線排版 */
     .grid-table {
+      min-width: 0;
       background-color: var(--card-bg);
       border-radius: 12px;
       border: 1px solid var(--border-color);
@@ -113,16 +854,30 @@
       border: 1px solid var(--border-color);
       border-radius: 8px;
       padding: 12px 6px;
+      width: 100%;
+      font: inherit;
       text-align: center;
       cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
       user-select: none;
+      appearance: none;
     }
 
     .kana-card:hover {
       transform: translateY(-2px);
       border-color: var(--primary-color);
       background-color: #f0f7ff;
+    }
+
+    .kana-card:focus-visible {
+      outline: 3px solid rgba(59, 130, 246, 0.45);
+      outline-offset: 2px;
+    }
+
+    .kana-card.selected {
+      border-color: var(--primary-color);
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18);
     }
 
     .kana-card:active {
@@ -168,6 +923,46 @@
       display: none;
     }
 
+    /* 測驗題型切換按鈕列 */
+    .quiz-type-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-type-btn {
+      padding: 8px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quiz-type-btn:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+
+    .quiz-type-btn.active {
+      background-color: var(--primary-color);
+      color: #ffffff;
+      border-color: var(--primary-color);
+      box-shadow: 0 2px 4px rgba(2, 132, 199, 0.25);
+    }
+
+    .quiz-prompt {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
     .quiz-question {
       font-size: 5rem;
       font-weight: bold;
@@ -187,17 +982,60 @@
       transform: scale(0.95);
     }
 
+    .quiz-controls-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-hint-btn {
+      background: none;
+      border: 1px dashed var(--border-color);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-hint-btn:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+
+    .quiz-hint-text {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: #0369a1;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 6px 14px;
+      display: inline-block;
+    }
+
     .quiz-options {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 16px;
-      max-width: 400px;
+      max-width: 520px;
       margin: 24px auto;
+    }
+
+    @media (max-width: 540px) {
+      .quiz-options {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
     }
 
     .quiz-option-btn {
       padding: 14px;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 600;
       border: 1px solid var(--border-color);
       border-radius: 8px;
@@ -205,6 +1043,7 @@
       color: var(--text-color);
       cursor: pointer;
       transition: all 0.15s ease;
+      line-height: 1.4;
     }
 
     .quiz-option-btn:hover {
@@ -382,24 +1221,53 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
-    /* 發音設定控制列 */
-    .audio-control-bar {
-      display: flex;
-      justify-content: center;
-      align-items: center;
+    .audio-practice-open-btn {
+      min-height: 30px;
+      padding: 3px 9px;
+      border: 1px solid var(--primary-color);
+      border-radius: 999px;
+      background-color: #eff6ff;
+      color: var(--primary-color);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .audio-practice-open-btn:hover {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .audio-practice-open-btn:focus-visible {
+      outline: 3px solid rgba(59, 130, 246, 0.4);
+      outline-offset: 3px;
+    }
+
+    .audio-modal-content {
+      max-width: 440px;
+    }
+
+    .audio-modal-body {
+      display: grid;
       gap: 12px;
-      margin-bottom: 20px;
-      padding: 10px 16px;
-      background-color: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
+      padding: 20px;
+    }
+
+    /* 彈出視窗內的發音來源與測試控制 */
+    .audio-control-bar {
+      display: grid;
+      gap: 10px;
       font-size: 0.9rem;
       color: var(--text-color);
-      flex-wrap: wrap;
     }
 
     .audio-control-bar select {
-      padding: 5px 10px;
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
       border-radius: 6px;
       border: 1px solid var(--border-color);
       background-color: var(--bg-color);
@@ -409,12 +1277,14 @@
     }
 
     .test-audio-btn {
-      padding: 5px 12px;
+      min-height: 42px;
+      padding: 8px 12px;
       border-radius: 6px;
       border: 1px solid var(--primary-color);
       background-color: #eff6ff;
       color: var(--primary-color);
-      font-size: 0.85rem;
+      font: inherit;
+      font-size: 0.9rem;
       cursor: pointer;
       font-weight: 500;
       transition: all 0.15s ease;
@@ -796,7 +1666,8 @@
 
     /* 五十音筆順教學 */
     .stroke-container {
-      display: none;
+      position: sticky;
+      top: 12px;
       background-color: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -817,6 +1688,10 @@
       gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 16px;
+    }
+
+    .practice-kana-navigation {
+      margin-bottom: 10px;
     }
 
     .stroke-toolbar label {
@@ -917,7 +1792,72 @@
     }
 
     @media (max-width: 600px) {
+      .tabs {
+        display: grid;
+        width: min(100%, 420px);
+        aspect-ratio: auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(64px, auto));
+        gap: 8px;
+        margin: 0 auto 24px;
+      }
+
+      .tab-btn {
+        display: flex;
+        width: 100%;
+        min-height: 64px;
+        aspect-ratio: auto;
+        align-items: center;
+        justify-content: center;
+        justify-self: center;
+        padding: 8px 4px;
+        border-radius: 14px;
+        font-size: clamp(0.7rem, 3.2vw, 0.88rem);
+        line-height: 1.2;
+        text-align: center;
+      }
+
+      #btnLearnMode {
+        grid-area: 1 / 1;
+        border-radius: 14px;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      #btnQuizMode {
+        grid-area: 1 / 2;
+      }
+
+      #btnCheckinMode {
+        grid-area: 2 / 2;
+      }
+
+      #btnVocabMode {
+        grid-area: 2 / 1;
+      }
+
+      .grid-table {
+        width: 100%;
+        margin-inline: auto;
+        padding: 16px 12px;
+      }
+
+      .grid-row {
+        grid-template-columns: 44px repeat(5, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .grid-header,
+      .row-label {
+        font-size: 0.75rem;
+      }
+
+      .learn-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
       .stroke-container {
+        position: static;
         padding: 16px;
       }
 
@@ -928,52 +1868,153 @@
   </style>
 </head>
 <body>
+  <!-- 節慶飄落特效背景容器 -->
+  <div id="snowContainer" class="snow-container" aria-hidden="true"></div>
+
   <div class="container">
     <header>
-      <h1>日語平假名五十音學習 <button type="button" class="version-badge" onclick="openChangelogModal()" title="點選查看版本異動紀錄">v1.6.0</button></h1>
-      <p>點擊假名卡片可即時發音，並提供隨堂測驗鞏固記憶</p>
+      <div id="headerDecoration" class="christmas-decoration" aria-hidden="true">❄️ 🎄 ⛄ 🔔 🎁 ❄️</div>
+      <h1 id="headerMainTitle">🎄 日語平假名五十音學習 🎅</h1>
+      <div class="header-meta">
+        <button type="button" class="version-badge" onclick="openChangelogModal()" title="點選查看版本異動紀錄">v1.15.1</button>
+        <button type="button" id="themeConfigOpenButton" class="theme-config-open-btn" onclick="openThemeConfigModal()" aria-haspopup="dialog" aria-controls="themeConfigModal" aria-label="版面風格設定">🎨 風格: 聖誕</button>
+        <button type="button" id="audioPracticeOpenButton" class="audio-practice-open-btn" onclick="openAudioPracticeModal()" aria-haspopup="dialog" aria-controls="audioPracticeModal" aria-label="測試發音">🔊 測試發音</button>
+        <button type="button" id="scheduleConfigOpenButton" class="schedule-config-open-btn" onclick="openScheduleConfigModal()" aria-haspopup="dialog" aria-controls="scheduleConfigModal" aria-label="特輯排程設定">⚙️ 特輯排程</button>
+        <button type="button" id="toggleSnowBtn" class="snow-toggle-btn" onclick="toggleSnowEffect()" title="切換飄落動畫">❄️ 飄雪: 開</button>
+      </div>
+      <p id="headerSubtitle">❄️ メリークリスマス！聖誕節日特別版 ‧ 點選假名或單字即可聆聽發音 ❄️</p>
     </header>
-
-    <!-- 發音控制列 -->
-    <div class="audio-control-bar">
-      <span>🔊 <strong>發音來源：</strong></span>
-      <select id="audioSourceSelect" onchange="onAudioSourceChange()">
-        <option value="online" selected>線上真人發音（推薦，清晰穩定）</option>
-        <option value="auto">自動偵測（優先系統日語 TTS，若無切換線上）</option>
-        <option value="tts">本機系統語音 (Web Speech API)</option>
-      </select>
-      <button type="button" class="test-audio-btn" onclick="speakKana('あ', this)">🔊 測試發音 (あ)</button>
-    </div>
 
     <!-- 模式選擇 -->
     <div class="tabs">
-      <button class="tab-btn active" id="btnLearnMode" onclick="switchMode('learn')">五十音圖表</button>
-      <button class="tab-btn" id="btnQuizMode" onclick="switchMode('quiz')">自我測驗</button>
+      <button class="tab-btn active" id="btnLearnMode" onclick="switchMode('learn')" aria-label="五十音學習">
+        <span>五十音<br>學習</span>
+      </button>
+      <button class="tab-btn" id="btnQuizMode" onclick="switchMode('quiz')">自我練習</button>
       <button class="tab-btn" id="btnCheckinMode" onclick="switchMode('checkin')">學習簽到表</button>
       <button class="tab-btn" id="btnVocabMode" onclick="switchMode('vocab')">N5 單字學習</button>
-      <button class="tab-btn" id="btnStrokeMode" onclick="switchMode('stroke')">五十音筆順</button>
     </div>
 
-    <!-- 學習模式：五十音圖 -->
-    <main id="learnContainer" class="grid-table">
-      <div class="grid-row">
-        <div class="grid-header">行 \ 段</div>
-        <div class="grid-header">a (あ)</div>
-        <div class="grid-header">i (い)</div>
-        <div class="grid-header">u (う)</div>
-        <div class="grid-header">e (え)</div>
-        <div class="grid-header">o (お)</div>
+    <!-- 聖誕節日用語學習專區 -->
+    <section id="christmasSection" class="christmas-section" aria-label="聖誕節日用語學習專區">
+      <div class="christmas-header-bar">
+        <div class="christmas-title-group">
+          <span class="christmas-badge">🎄 節慶特輯</span>
+          <h2>聖誕節日用語學習區 <span>（クリスマス特集）</span></h2>
+        </div>
+        <div class="christmas-action-group">
+          <button type="button" class="btn-xmas-setting" onclick="openScheduleConfigModal()" title="設定特輯開放顯示期間">⚙️ 排程</button>
+          <button type="button" class="btn-xmas-quiz" onclick="startChristmasQuiz()">🎧 聖誕聽音測驗</button>
+          <button type="button" class="btn-xmas-toggle" onclick="toggleChristmasSection(this)" id="btnToggleChristmasSection">展開特輯 ▼</button>
+        </div>
       </div>
-      <div id="gridBody"></div>
+      
+      <div class="christmas-content" id="christmasContent" style="display: none;">
+        <div class="christmas-trivia">
+          <strong>🎅 日本聖誕文化小常識：</strong>
+          在日本，平安夜互道「<strong>メリークリスマス</strong>（聖誕快樂）」，吃草莓鮮奶油蛋糕與炸雞（チキン）是代表性的過節文化。點選下方卡片可直接聆聽日語發音，快來學習這些應景的聖誕必備單字吧！
+        </div>
+
+        <div class="christmas-grid" id="christmasGrid"></div>
+      </div>
+    </section>
+
+    <!-- 新年節日用語學習專區 -->
+    <section id="newYearSection" class="newyear-section" aria-label="新年節日用語學習專區">
+      <div class="newyear-header-bar">
+        <div class="newyear-title-group">
+          <span class="newyear-badge">🎍 節慶特輯</span>
+          <h2>新年節日用語學習區 <span>（お正月特集）</span></h2>
+        </div>
+        <div class="newyear-action-group">
+          <button type="button" class="btn-ny-setting" onclick="openScheduleConfigModal()" title="設定特輯開放顯示期間">⚙️ 排程</button>
+          <button type="button" class="btn-ny-quiz" onclick="startNewYearQuiz()">🎧 新年聽音測驗</button>
+          <button type="button" class="btn-ny-toggle" onclick="toggleNewYearSection(this)" id="btnToggleNewYearSection">展開特輯 ▼</button>
+        </div>
+      </div>
+      
+      <div class="newyear-content" id="newYearContent" style="display: none;">
+        <div class="newyear-trivia">
+          <strong>🎍 日本新年文化小常識：</strong>
+          在日本，正月（1月1日～1月3日）是一年中最重要的新春節日。除夕夜吃「<strong>年越しそば</strong>（年越蕎麥麵）」祈求長壽，元旦迎「<strong>初日の出</strong>」並向親友互道「<strong>あけましておめでとう</strong>（新年快樂）」，前往神社「<strong>初詣</strong>」參拜祈福，全家享用精美的吉祥年菜「<strong>おせち</strong>（御節料理）」。點選下方卡片可直接聆聽日語發音，快來學習熱鬧的新年必備單字吧！
+        </div>
+
+        <div class="newyear-grid" id="newYearGrid"></div>
+      </div>
+    </section>
+
+    <!-- 五十音圖表與筆順動畫、書寫練習整合於同一學習畫面 -->
+    <main id="learnContainer" class="learn-layout">
+      <section class="grid-table" aria-label="五十音圖表">
+        <div class="grid-row">
+          <div class="grid-header">行 \ 段</div>
+          <div class="grid-header">a (あ)</div>
+          <div class="grid-header">i (い)</div>
+          <div class="grid-header">u (う)</div>
+          <div class="grid-header">e (え)</div>
+          <div class="grid-header">o (お)</div>
+        </div>
+        <div id="gridBody"></div>
+      </section>
+
+      <section id="strokeContainer" class="stroke-container" aria-label="假名筆順與書寫練習">
+        <p class="stroke-intro">點選五十音圖表中的假名，即可同步播放發音、查看筆順動畫並練習書寫；也可使用下方選單切換。</p>
+        <div class="stroke-toolbar">
+          <label for="strokeKanaSelect">選擇假名</label>
+          <select id="strokeKanaSelect" onchange="selectStrokeKana(this.value)"></select>
+        </div>
+        <div class="stroke-actions">
+          <button type="button" id="strokePrevButton" onclick="moveStroke(-1)">上一筆</button>
+          <button type="button" id="strokePlayButton" onclick="playStrokeSequence()">從頭播放</button>
+          <button type="button" id="strokeNextButton" onclick="moveStroke(1)">下一筆</button>
+          <button type="button" id="strokeReloadButton" onclick="reloadStrokeData()">重新載入資料</button>
+        </div>
+        <div id="strokeStatus" class="stroke-status" role="status" aria-live="polite">請點選五十音圖表中的假名開始學習。</div>
+        <div class="stroke-workspace">
+          <section class="stroke-panel" aria-labelledby="strokeDemoTitle">
+            <h3 id="strokeDemoTitle">筆順動畫</h3>
+            <svg id="strokeSvg" class="stroke-svg" viewBox="0 0 109 109" role="img" aria-label="平假名筆順動畫"></svg>
+            <div id="strokeStepLabel" class="stroke-step-label">尚未載入</div>
+          </section>
+          <section class="stroke-panel" aria-labelledby="strokePracticeTitle">
+            <h3 id="strokePracticeTitle">書寫練習</h3>
+            <div class="stroke-actions practice-kana-navigation" aria-label="依五十音順序切換假名">
+              <button type="button" id="practiceKanaPreviousButton" onclick="movePracticeKana(-1)" aria-label="沒有上一個假名" disabled>← —</button>
+              <button type="button" id="practiceKanaNextButton" onclick="movePracticeKana(1)" aria-label="沒有下一個假名" disabled>— →</button>
+            </div>
+            <canvas id="strokePracticeCanvas" class="practice-canvas" width="300" height="300" aria-label="使用滑鼠或觸控練習書寫所選平假名"></canvas>
+            <div class="stroke-actions">
+              <button type="button" onclick="clearPracticeCanvas()">清除重寫</button>
+            </div>
+          </section>
+        </div>
+        <p class="stroke-license">
+          筆順資料來源：
+          <a href="https://github.com/KanjiVG/kanjivg" target="_blank" rel="noopener noreferrer">KanjiVG</a>
+          （CC BY-SA 3.0；散布改作內容時須遵守相同或相容授權；
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">授權條款</a>）。
+          本功能需連線載入筆順資料。
+        </p>
+      </section>
     </main>
 
     <!-- 測驗模式 -->
     <main id="quizContainer" class="quiz-container">
-      <div>請選擇正確的羅馬拼音：</div>
-      <div id="quizQuestion" class="quiz-question" onclick="playCurrentQuizAudio()" title="點擊發音">あ</div>
-      <div>
-        <button class="audio-btn" onclick="playCurrentQuizAudio()">🔊 聽發音</button>
+      <!-- 測驗題型切換 -->
+      <div class="quiz-type-bar" id="quizTypeBar" role="tablist" aria-label="測驗題型選擇">
+        <button type="button" class="quiz-type-btn active" id="btnQuizAudioVocab" onclick="switchQuizType('audioVocab')">🎧 單字聽音選中文</button>
+        <button type="button" class="quiz-type-btn" id="btnQuizChristmas" onclick="switchQuizType('audioChristmas')">🎄 聖誕用語聽音選義</button>
+        <button type="button" class="quiz-type-btn" id="btnQuizNewYear" onclick="switchQuizType('audioNewYear')">🎍 新年用語聽音選義</button>
+        <button type="button" class="quiz-type-btn" id="btnQuizKana" onclick="switchQuizType('kana')">🔤 五十音看字選拼音</button>
       </div>
+
+      <div id="quizPrompt" class="quiz-prompt">請聽發音，選擇正確的中文意思：</div>
+      <div id="quizQuestion" class="quiz-question" onclick="playCurrentQuizAudio()" title="點擊發音">🔊</div>
+      <div class="quiz-controls-row">
+        <button type="button" class="audio-btn" onclick="playCurrentQuizAudio()">🔊 聽發音</button>
+        <button type="button" id="btnQuizHint" class="quiz-hint-btn" onclick="toggleQuizHint()">💡 顯示假名提示</button>
+      </div>
+      <div id="quizHintText" class="quiz-hint-text" style="display: none;"></div>
       <div id="quizOptions" class="quiz-options"></div>
       <div id="quizStatus" class="quiz-status"></div>
     </main>
@@ -1032,12 +2073,15 @@
         <!-- 分類選擇按鈕 -->
         <div class="vocab-categories" id="vocabCategoryBar">
           <button type="button" class="vocab-cat-btn active" onclick="filterVocabByCategory('all', this)">全部單字</button>
+          <button type="button" class="vocab-cat-btn" style="border-color: #fca5a5; color: #b91c1c; font-weight: 700;" onclick="filterVocabByCategory('christmas', this)">🎄 聖誕節日</button>
+          <button type="button" class="vocab-cat-btn" style="border-color: #fecdd3; color: #be123c; font-weight: 700;" onclick="filterVocabByCategory('newyear', this)">🎍 新年節日</button>
           <button type="button" class="vocab-cat-btn" onclick="filterVocabByCategory('greetings', this)">日常招呼</button>
           <button type="button" class="vocab-cat-btn" onclick="filterVocabByCategory('time', this)">數字與時間</button>
           <button type="button" class="vocab-cat-btn" onclick="filterVocabByCategory('food_life', this)">飲食生活</button>
           <button type="button" class="vocab-cat-btn" onclick="filterVocabByCategory('people', this)">人際家庭</button>
           <button type="button" class="vocab-cat-btn" onclick="filterVocabByCategory('adjectives', this)">常用形容詞</button>
           <button type="button" class="vocab-cat-btn" onclick="filterVocabByCategory('verbs', this)">常用動詞</button>
+          <button type="button" class="vocab-cat-btn" style="margin-left: auto; background-color: #f0fdf4; border-color: #86efac; color: #15803d; font-weight: bold;" onclick="startVocabQuizFromTab()">🎧 聽音選義測驗</button>
         </div>
 
         <!-- 搜尋列 -->
@@ -1051,42 +2095,6 @@
       <div id="vocabGrid" class="vocab-grid"></div>
     </main>
 
-    <!-- 五十音筆順教學模式 -->
-    <main id="strokeContainer" class="stroke-container">
-      <p class="stroke-intro">選擇平假名觀看逐筆筆順動畫，再於右側練習區以滑鼠或觸控書寫。</p>
-      <div class="stroke-toolbar">
-        <label for="strokeKanaSelect">選擇假名</label>
-        <select id="strokeKanaSelect" onchange="selectStrokeKana(this.value)"></select>
-      </div>
-      <div class="stroke-actions">
-        <button type="button" id="strokePrevButton" onclick="moveStroke(-1)">上一筆</button>
-        <button type="button" id="strokePlayButton" onclick="playStrokeSequence()">從頭播放</button>
-        <button type="button" id="strokeNextButton" onclick="moveStroke(1)">下一筆</button>
-        <button type="button" id="strokeReloadButton" onclick="reloadStrokeData()">重新載入資料</button>
-      </div>
-      <div id="strokeStatus" class="stroke-status" role="status" aria-live="polite">請選擇假名載入筆順。</div>
-      <div class="stroke-workspace">
-        <section class="stroke-panel" aria-labelledby="strokeDemoTitle">
-          <h3 id="strokeDemoTitle">筆順動畫</h3>
-          <svg id="strokeSvg" class="stroke-svg" viewBox="0 0 109 109" role="img" aria-label="平假名筆順動畫"></svg>
-          <div id="strokeStepLabel" class="stroke-step-label">尚未載入</div>
-        </section>
-        <section class="stroke-panel" aria-labelledby="strokePracticeTitle">
-          <h3 id="strokePracticeTitle">書寫練習</h3>
-          <canvas id="strokePracticeCanvas" class="practice-canvas" width="300" height="300" aria-label="使用滑鼠或觸控練習書寫所選平假名"></canvas>
-          <div class="stroke-actions">
-            <button type="button" onclick="clearPracticeCanvas()">清除重寫</button>
-          </div>
-        </section>
-      </div>
-      <p class="stroke-license">
-        筆順資料來源：
-        <a href="https://github.com/KanjiVG/kanjivg" target="_blank" rel="noopener noreferrer">KanjiVG</a>
-        （CC BY-SA 3.0；散布改作內容時須遵守相同或相容授權；
-        <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">授權條款</a>）。
-        本功能需連線載入筆順資料。
-      </p>
-    </main>
   </div>
 
   <script>
@@ -1194,19 +2202,26 @@
         rowDiv.appendChild(label);
 
         row.items.forEach(item => {
-          const card = document.createElement("div");
           if (item) {
+            const card = document.createElement("button");
+            card.type = "button";
             card.className = "kana-card";
-            card.setAttribute("title", `點擊聆聽發音：${item.kana} (${item.romaji})`);
+            card.dataset.kana = item.kana;
+            card.setAttribute("title", `點擊聆聽發音並查看筆順：${item.kana} (${item.romaji})`);
+            card.setAttribute("aria-label", `${item.kana}，${item.romaji}；播放發音並查看筆順`);
+            card.setAttribute("aria-pressed", "false");
             card.innerHTML = `
               <span class="kana-char">${item.kana}</span>
               <span class="kana-romaji">${item.romaji}</span>
             `;
-            card.onclick = () => speakKana(item.kana, card);
+            card.onclick = () => selectKanaForStudy(item.kana);
+            rowDiv.appendChild(card);
           } else {
+            const card = document.createElement("div");
             card.className = "kana-card empty";
+            card.setAttribute("aria-hidden", "true");
+            rowDiv.appendChild(card);
           }
-          rowDiv.appendChild(card);
         });
 
         gridBody.appendChild(rowDiv);
@@ -1375,26 +2390,22 @@
       const quizContainer = document.getElementById("quizContainer");
       const checkinContainer = document.getElementById("checkinContainer");
       const vocabContainer = document.getElementById("vocabContainer");
-      const strokeContainer = document.getElementById("strokeContainer");
       const btnLearn = document.getElementById("btnLearnMode");
       const btnQuiz = document.getElementById("btnQuizMode");
       const btnCheckin = document.getElementById("btnCheckinMode");
       const btnVocab = document.getElementById("btnVocabMode");
-      const btnStroke = document.getElementById("btnStrokeMode");
 
       learnContainer.style.display = "none";
       quizContainer.style.display = "none";
       checkinContainer.style.display = "none";
       vocabContainer.style.display = "none";
-      strokeContainer.style.display = "none";
       btnLearn.classList.remove("active");
       btnQuiz.classList.remove("active");
       btnCheckin.classList.remove("active");
       btnVocab.classList.remove("active");
-      btnStroke.classList.remove("active");
 
       if (mode === "learn") {
-        learnContainer.style.display = "block";
+        learnContainer.style.display = "grid";
         btnLearn.classList.add("active");
       } else if (mode === "quiz") {
         quizContainer.style.display = "block";
@@ -1408,63 +2419,198 @@
         vocabContainer.style.display = "block";
         btnVocab.classList.add("active");
         renderVocabList();
-      } else if (mode === "stroke") {
-        strokeContainer.style.display = "block";
-        btnStroke.classList.add("active");
-        initializeStrokeLesson();
       }
     }
 
     // 測驗相關變數與邏輯
     let currentQuiz = null;
+    let currentQuizType = "audioVocab"; // "audioVocab"（聽發音選中文意思）、"audioChristmas"（聖誕聽音選義）、"audioNewYear"（新年聽音選義）或 "kana"（看假名選羅馬拼音）
+
+    // 切換測驗題型
+    function switchQuizType(type) {
+      currentQuizType = type;
+      const btnKana = document.getElementById("btnQuizKana");
+      const btnVocab = document.getElementById("btnQuizAudioVocab");
+      const btnXmas = document.getElementById("btnQuizChristmas");
+      const btnNewYear = document.getElementById("btnQuizNewYear");
+      if (btnKana) btnKana.classList.toggle("active", type === "kana");
+      if (btnVocab) btnVocab.classList.toggle("active", type === "audioVocab");
+      if (btnXmas) btnXmas.classList.toggle("active", type === "audioChristmas");
+      if (btnNewYear) btnNewYear.classList.toggle("active", type === "audioNewYear");
+
+      const hintText = document.getElementById("quizHintText");
+      if (hintText) {
+        hintText.style.display = "none";
+        hintText.textContent = "";
+      }
+      generateQuizQuestion();
+    }
+
+    // 從單字列表快速開啟單字聽音測驗
+    function startVocabQuizFromTab() {
+      switchMode("quiz");
+      switchQuizType("audioVocab");
+    }
+
+    // 切換提示顯示狀態
+    function toggleQuizHint() {
+      const hintText = document.getElementById("quizHintText");
+      const hintBtn = document.getElementById("btnQuizHint");
+      if (!hintText || !currentQuiz) return;
+      if (hintText.style.display === "none" || !hintText.style.display) {
+        hintText.style.display = "inline-block";
+        hintText.textContent = `💡 假名提示：${currentQuiz.kana}（${currentQuiz.romaji}）`;
+        if (hintBtn) hintBtn.textContent = "🙈 隱藏假名提示";
+      } else {
+        hintText.style.display = "none";
+        if (hintBtn) hintBtn.textContent = "💡 顯示假名提示";
+      }
+    }
 
     function generateQuizQuestion() {
       const statusDiv = document.getElementById("quizStatus");
       statusDiv.textContent = "";
       statusDiv.className = "quiz-status";
 
-      // 隨機選出題目
-      const targetIndex = Math.floor(Math.random() * flatKanaList.length);
-      currentQuiz = flatKanaList[targetIndex];
-
-      document.getElementById("quizQuestion").textContent = currentQuiz.kana;
-
-      // 產生 4 個選項（包含正確解答）
-      const options = [currentQuiz.romaji];
-      while (options.length < 4) {
-        const randItem = flatKanaList[Math.floor(Math.random() * flatKanaList.length)];
-        if (!options.includes(randItem.romaji)) {
-          options.push(randItem.romaji);
-        }
+      const promptElem = document.getElementById("quizPrompt");
+      const qElem = document.getElementById("quizQuestion");
+      const hintBtn = document.getElementById("btnQuizHint");
+      const hintText = document.getElementById("quizHintText");
+      if (hintText) {
+        hintText.style.display = "none";
+        hintText.textContent = "";
       }
-
-      // 打亂選項順序
-      options.sort(() => Math.random() - 0.5);
+      if (hintBtn) {
+        hintBtn.textContent = "💡 顯示假名提示";
+      }
 
       const optionsDiv = document.getElementById("quizOptions");
       optionsDiv.innerHTML = "";
-      options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.className = "quiz-option-btn";
-        btn.textContent = opt;
-        btn.onclick = () => checkQuizAnswer(opt);
-        optionsDiv.appendChild(btn);
-      });
+
+      if (currentQuizType === "kana") {
+        // 五十音看字選拼音模式
+        if (promptElem) promptElem.textContent = "請選擇正確的羅馬拼音：";
+        if (hintBtn) hintBtn.style.display = "none";
+
+        const targetIndex = Math.floor(Math.random() * flatKanaList.length);
+        currentQuiz = flatKanaList[targetIndex];
+
+        qElem.textContent = currentQuiz.kana;
+        qElem.setAttribute("title", "點擊播放發音");
+
+        // 產生 4 個選項（包含正確解答）
+        const options = [currentQuiz.romaji];
+        while (options.length < 4) {
+          const randItem = flatKanaList[Math.floor(Math.random() * flatKanaList.length)];
+          if (!options.includes(randItem.romaji)) {
+            options.push(randItem.romaji);
+          }
+        }
+
+        // 打亂選項順序
+        options.sort(() => Math.random() - 0.5);
+
+        options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "quiz-option-btn";
+          btn.textContent = opt;
+          btn.onclick = () => checkQuizAnswer(opt);
+          optionsDiv.appendChild(btn);
+        });
+
+      } else {
+        // 單字聽音選中文意思模式（包含一般、聖誕特輯與新年特輯）
+        const isChristmasQuiz = currentQuizType === "audioChristmas";
+        const isNewYearQuiz = currentQuizType === "audioNewYear";
+        if (promptElem) {
+          if (isChristmasQuiz) {
+            promptElem.textContent = "🎄 請聽聖誕用語發音，選擇正確的中文意思：";
+          } else if (isNewYearQuiz) {
+            promptElem.textContent = "🎍 請聽新年用語發音，選擇正確的中文意思：";
+          } else {
+            promptElem.textContent = "請聽發音，選擇正確的中文意思：";
+          }
+        }
+        if (hintBtn) hintBtn.style.display = "inline-block";
+
+        let pool = n5VocabList;
+        if (isChristmasQuiz) {
+          pool = n5VocabList.filter(item => item.category === "christmas");
+        } else if (isNewYearQuiz) {
+          pool = n5VocabList.filter(item => item.category === "newyear");
+        }
+
+        const targetIndex = Math.floor(Math.random() * pool.length);
+        currentQuiz = pool[targetIndex];
+
+        if (isChristmasQuiz) {
+          qElem.textContent = currentQuiz.icon || "🎄";
+        } else if (isNewYearQuiz) {
+          qElem.textContent = currentQuiz.icon || "🎍";
+        } else {
+          qElem.textContent = "🔊";
+        }
+        qElem.setAttribute("title", "點擊播放發音");
+
+        // 產生 4 個不重複的中文意思選項
+        const options = [currentQuiz.meaning];
+        while (options.length < 4 && options.length < pool.length) {
+          const randItem = pool[Math.floor(Math.random() * pool.length)];
+          if (!options.includes(randItem.meaning)) {
+            options.push(randItem.meaning);
+          }
+        }
+        while (options.length < 4 && options.length < n5VocabList.length) {
+          const randItem = n5VocabList[Math.floor(Math.random() * n5VocabList.length)];
+          if (!options.includes(randItem.meaning)) {
+            options.push(randItem.meaning);
+          }
+        }
+
+        options.sort(() => Math.random() - 0.5);
+
+        options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "quiz-option-btn";
+          btn.textContent = opt;
+          btn.onclick = () => checkQuizAnswer(opt);
+          optionsDiv.appendChild(btn);
+        });
+
+        // 自動播放發音
+        playCurrentQuizAudio();
+      }
     }
 
-    function checkQuizAnswer(selectedRomaji) {
+    function checkQuizAnswer(selectedOption) {
       const statusDiv = document.getElementById("quizStatus");
-      if (selectedRomaji === currentQuiz.romaji) {
-        statusDiv.textContent = "答對了！🎉 即將進入下一題...";
-        statusDiv.className = "quiz-status correct";
-        speakKana(currentQuiz.kana);
-        if (typeof recordQuizCorrect === "function") {
-          recordQuizCorrect();
+      if (currentQuizType === "kana") {
+        if (selectedOption === currentQuiz.romaji) {
+          statusDiv.textContent = "答對了！🎉 即將進入下一題...";
+          statusDiv.className = "quiz-status correct";
+          speakKana(currentQuiz.kana);
+          if (typeof recordQuizCorrect === "function") {
+            recordQuizCorrect();
+          }
+          setTimeout(generateQuizQuestion, 1200);
+        } else {
+          statusDiv.textContent = "答錯囉，再試一次！";
+          statusDiv.className = "quiz-status wrong";
         }
-        setTimeout(generateQuizQuestion, 1200);
       } else {
-        statusDiv.textContent = `答錯囉，再試一次！`;
-        statusDiv.className = "quiz-status wrong";
+        if (selectedOption === currentQuiz.meaning) {
+          statusDiv.textContent = `答對了！🎉 ${currentQuiz.word}（${currentQuiz.kana}）＝ ${currentQuiz.meaning}`;
+          statusDiv.className = "quiz-status correct";
+          speakKana(currentQuiz.kana);
+          if (typeof recordQuizCorrect === "function") {
+            recordQuizCorrect();
+          }
+          setTimeout(generateQuizQuestion, 1600);
+        } else {
+          statusDiv.textContent = "答錯囉，再聽一次試試看！";
+          statusDiv.className = "quiz-status wrong";
+          playCurrentQuizAudio();
+        }
       }
     }
 
@@ -1480,13 +2626,17 @@
     // ==========================================
     const STORAGE_KEY = "jp_kana_learning_tracker_v1";
 
+    // 將日期轉成在地 YYYY-MM-DD 字串。
+    function formatDateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
     // 取得在地 YYYY-MM-DD 字串
     function getTodayStr() {
-      const now = new Date();
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, "0");
-      const date = String(now.getDate()).padStart(2, "0");
-      return `${year}-${month}-${date}`;
+      return formatDateKey(new Date());
     }
 
     // 讀取簽到資料（嚴謹防護反序列化異常）
@@ -1534,12 +2684,110 @@
       return today;
     }
 
+    // 發音練習、答對測驗或非空學習筆記都算有效學習紀錄。
+    function hasLearningRecord(log) {
+      return Boolean(
+        log &&
+        typeof log === "object" &&
+        (
+          (Number.isFinite(log.practiceCount) && log.practiceCount > 0) ||
+          (Number.isFinite(log.quizCorrectCount) && log.quizCorrectCount > 0) ||
+          (typeof log.note === "string" && log.note.trim().length > 0)
+        )
+      );
+    }
+
+    // 驗證紀錄日期格式及實際日期，避免異常鍵值影響連續打卡計算。
+    function isValidCheckinDate(dateStr) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+      const date = new Date(`${dateStr}T00:00:00`);
+      return !Number.isNaN(date.getTime()) && formatDateKey(date) === dateStr;
+    }
+
+    // 取得已手動打卡或具有學習紀錄的日期清單。
+    function getCheckinDates(data) {
+      const today = getTodayStr();
+      return Object.entries(data.logs)
+        .filter(([dateStr, log]) =>
+          isValidCheckinDate(dateStr) &&
+          dateStr <= today &&
+          ((log && typeof log === "object" && log.checked === true) ||
+            hasLearningRecord(log))
+        )
+        .map(([dateStr]) => dateStr)
+        .sort();
+    }
+
+    // 依有效打卡日期重新計算最近打卡日與目前連續天數。
+    function updateCheckinSummary(data) {
+      const checkinDates = getCheckinDates(data);
+      data.lastCheckinDate = checkinDates.length > 0
+        ? checkinDates[checkinDates.length - 1]
+        : "";
+
+      if (!data.lastCheckinDate) {
+        data.streak = 0;
+        return;
+      }
+
+      const todayDate = new Date(`${getTodayStr()}T00:00:00`);
+      const latestDate = new Date(`${data.lastCheckinDate}T00:00:00`);
+      const daysSinceLatest = Math.round(
+        (todayDate - latestDate) / (1000 * 60 * 60 * 24)
+      );
+      if (daysSinceLatest > 1) {
+        data.streak = 0;
+        return;
+      }
+
+      const checkinDateSet = new Set(checkinDates);
+      let cursor = latestDate;
+      let streak = 0;
+      while (checkinDateSet.has(formatDateKey(cursor))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      data.streak = streak;
+    }
+
+    // 將既有學習紀錄補登為自動打卡，並同步統計連續及累計天數。
+    function applyAutomaticCheckins(data) {
+      let changed = false;
+      const today = getTodayStr();
+
+      Object.entries(data.logs).forEach(([dateStr, log]) => {
+        if (
+          !isValidCheckinDate(dateStr) ||
+          dateStr > today ||
+          !log ||
+          typeof log !== "object" ||
+          log.checked === true ||
+          !hasLearningRecord(log)
+        ) {
+          return;
+        }
+
+        log.checked = true;
+        log.checkinTime = "自動打卡";
+        log.updatedAt = new Date().toISOString();
+        changed = true;
+      });
+
+      const previousStreak = data.streak;
+      const previousLastCheckinDate = data.lastCheckinDate;
+      updateCheckinSummary(data);
+      return changed ||
+        previousStreak !== data.streak ||
+        previousLastCheckinDate !== data.lastCheckinDate;
+    }
+
     // 累計發音練習次數
     function recordPractice() {
       const data = loadCheckinData();
       const today = ensureTodayEntry(data);
       data.logs[today].practiceCount = (data.logs[today].practiceCount || 0) + 1;
       data.logs[today].updatedAt = new Date().toISOString();
+      applyAutomaticCheckins(data);
       saveCheckinData(data);
     }
 
@@ -1549,6 +2797,7 @@
       const today = ensureTodayEntry(data);
       data.logs[today].quizCorrectCount = (data.logs[today].quizCorrectCount || 0) + 1;
       data.logs[today].updatedAt = new Date().toISOString();
+      applyAutomaticCheckins(data);
       saveCheckinData(data);
     }
 
@@ -1557,33 +2806,21 @@
       const data = loadCheckinData();
       const today = getTodayStr();
       ensureTodayEntry(data);
+      const automaticCheckinChanged = applyAutomaticCheckins(data);
 
       if (data.logs[today].checked) {
-        alert("今日已經完成簽到打卡囉！持續保持！");
+        if (automaticCheckinChanged) saveCheckinData(data);
+        renderCheckinView();
+        alert(data.logs[today].checkinTime === "自動打卡"
+          ? "今日已有學習紀錄，已自動完成打卡！"
+          : "今日已經完成簽到打卡囉！持續保持！");
         return;
       }
 
-      // 計算連續天數 (Streak)
-      const last = data.lastCheckinDate;
-      if (last) {
-        const lastDate = new Date(last);
-        const todayDate = new Date(today);
-        const diffDays = Math.round((todayDate - lastDate) / (1000 * 60 * 60 * 24));
-        if (diffDays === 1) {
-          data.streak = (data.streak || 0) + 1;
-        } else if (diffDays === 0) {
-          // 同一天
-        } else {
-          data.streak = 1;
-        }
-      } else {
-        data.streak = 1;
-      }
-
-      data.lastCheckinDate = today;
       data.logs[today].checked = true;
       data.logs[today].checkinTime = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
       data.logs[today].updatedAt = new Date().toISOString();
+      updateCheckinSummary(data);
 
       saveCheckinData(data);
       renderCheckinView();
@@ -1599,6 +2836,7 @@
 
       data.logs[today].note = noteText;
       data.logs[today].updatedAt = new Date().toISOString();
+      applyAutomaticCheckins(data);
       saveCheckinData(data);
       renderCheckinView();
       alert("✅ 今日學習進度與心得已成功儲存！");
@@ -1608,10 +2846,13 @@
     function renderCheckinView() {
       const data = loadCheckinData();
       const today = ensureTodayEntry(data);
+      if (applyAutomaticCheckins(data)) {
+        saveCheckinData(data);
+      }
       const todayLog = data.logs[today];
 
       // 計算總簽到天數
-      const totalCheckedDays = Object.values(data.logs).filter(l => l.checked).length;
+      const totalCheckedDays = getCheckinDates(data).length;
 
       // 更新統計數字
       document.getElementById("statStreak").textContent = `${data.streak || 0} 天`;
@@ -1671,7 +2912,9 @@
         const statusSpan = document.createElement("span");
         if (item.checked) {
           statusSpan.className = "checkin-status-badge checked";
-          statusSpan.textContent = "已打卡";
+          statusSpan.textContent = item.checkinTime === "自動打卡"
+            ? "已自動打卡"
+            : "已打卡";
         } else {
           statusSpan.className = "checkin-status-badge unchecked";
           statusSpan.textContent = "未打卡";
@@ -1703,6 +2946,42 @@
     // JLPT N5 單字資料庫與學習邏輯
     // ==========================================
     const n5VocabList = [
+      // 聖誕節日用語 (christmas)
+      { word: "メリークリスマス", kana: "めりーくりすます", romaji: "meri-kurisumasu", meaning: "聖誕快樂 (Merry Christmas)", category: "christmas", categoryName: "聖誕節日", icon: "🎅" },
+      { word: "クリスマス", kana: "くりすます", romaji: "kurisumasu", meaning: "聖誕節 (Christmas)", category: "christmas", categoryName: "聖誕節日", icon: "🎄" },
+      { word: "サンタクロース", kana: "さんたくろーす", romaji: "santakuro-su", meaning: "聖誕老人 (Santa Claus)", category: "christmas", categoryName: "聖誕節日", icon: "🧑‍🎄" },
+      { word: "トナカイ", kana: "となかい", romaji: "tonakai", meaning: "馴鹿", category: "christmas", categoryName: "聖誕節日", icon: "🦌" },
+      { word: "クリスマスツリー", kana: "くりすますつりー", romaji: "kurisumasutsuri-", meaning: "聖誕樹", category: "christmas", categoryName: "聖誕節日", icon: "🎄" },
+      { word: "プレゼント", kana: "ぷれぜんと", romaji: "purezento", meaning: "禮物 (Present)", category: "christmas", categoryName: "聖誕節日", icon: "🎁" },
+      { word: "雪", kana: "ゆき", romaji: "yuki", meaning: "雪", category: "christmas", categoryName: "聖誕節日", icon: "❄️" },
+      { word: "雪だるま", kana: "ゆきだるま", romaji: "yukidaruma", meaning: "雪人", category: "christmas", categoryName: "聖誕節日", icon: "⛄" },
+      { word: "イルミネーション", kana: "いるみねーしょん", romaji: "irumine-shon", meaning: "聖誕燈飾 / 燈海", category: "christmas", categoryName: "聖誕節日", icon: "✨" },
+      { word: "ケーキ", kana: "けーき", romaji: "ke-ki", meaning: "聖誕蛋糕", category: "christmas", categoryName: "聖誕節日", icon: "🎂" },
+      { word: "鐘", kana: "かね", romaji: "kane", meaning: "鈴鐺 / 鐘聲", category: "christmas", categoryName: "聖誕節日", icon: "🔔" },
+      { word: "靴下", kana: "くつした", romaji: "kutsushita", meaning: "聖誕襪 / 襪子", category: "christmas", categoryName: "聖誕節日", icon: "🧦" },
+      { word: "煙突", kana: "えんとつ", romaji: "entotsu", meaning: "煙囪", category: "christmas", categoryName: "聖誕節日", icon: "🏠" },
+      { word: "星", kana: "ほし", romaji: "hoshi", meaning: "星星 (樹頂之星)", category: "christmas", categoryName: "聖誕節日", icon: "⭐" },
+      { word: "冬", kana: "ふゆ", romaji: "fuyu", meaning: "冬天", category: "christmas", categoryName: "聖誕節日", icon: "🧣" },
+      { word: "チキン", kana: "ちきん", romaji: "chikin", meaning: "炸雞 / 烤雞 (日本聖誕傳統)", category: "christmas", categoryName: "聖誕節日", icon: "🍗" },
+
+      // 新年節日用語 (newyear)
+      { word: "あけましておめでとう", kana: "あけましておめでとう", romaji: "akemashiteomedetou", meaning: "新年快樂 (Happy New Year)", category: "newyear", categoryName: "新年節日", icon: "🌅" },
+      { word: "お正月", kana: "おしょうがつ", romaji: "oshougatsu", meaning: "新年 / 正月", category: "newyear", categoryName: "新年節日", icon: "🎍" },
+      { word: "初詣", kana: "はつもうで", romaji: "hatsumoude", meaning: "初詣 (新年首次參拜寺社)", category: "newyear", categoryName: "新年節日", icon: "⛩️" },
+      { word: "お年玉", kana: "おとしだま", romaji: "otoshidama", meaning: "壓歲錢 / 壓歲紅包", category: "newyear", categoryName: "新年節日", icon: "🧧" },
+      { word: "鏡餅", kana: "かがみもち", romaji: "kagamimochi", meaning: "鏡餅 (新年祭神年糕祈福)", category: "newyear", categoryName: "新年節日", icon: "🍡" },
+      { word: "門松", kana: "かどまつ", romaji: "kadomatsu", meaning: "門松 (新年松竹擺飾迎年神)", category: "newyear", categoryName: "新年節日", icon: "🎍" },
+      { word: "おせち", kana: "おせち", romaji: "osechi", meaning: "御節料理 (日本新年傳統年菜)", category: "newyear", categoryName: "新年節日", icon: "🍱" },
+      { word: "年越しそば", kana: "としこしそば", romaji: "toshikoshisoba", meaning: "年越蕎麥麵 (除夕夜祈求長壽)", category: "newyear", categoryName: "新年節日", icon: "🍜" },
+      { word: "初日の出", kana: "はつひので", romaji: "hatsuhinode", meaning: "初日出 (元旦的第一道曙光)", category: "newyear", categoryName: "新年節日", icon: "🌄" },
+      { word: "破魔矢", kana: "はまや", romaji: "hamaya", meaning: "破魔矢 (神社開運避邪神箭)", category: "newyear", categoryName: "新年節日", icon: "🏹" },
+      { word: "福袋", kana: "ふくぶくろ", romaji: "fukubukuro", meaning: "福袋 (新春驚喜特價福袋)", category: "newyear", categoryName: "新年節日", icon: "🛍️" },
+      { word: "獅子舞", kana: "ししまい", romaji: "shishimai", meaning: "獅子舞 (新年傳統舞獅祈福)", category: "newyear", categoryName: "新年節日", icon: "🦁" },
+      { word: "凧揚げ", kana: "たこあげ", romaji: "takoage", meaning: "放風箏 (正月傳統童玩)", category: "newyear", categoryName: "新年節日", icon: "🪁" },
+      { word: "カルタ", kana: "かるた", romaji: "karuta", meaning: "歌留多 / 花牌 (正月紙牌遊戲)", category: "newyear", categoryName: "新年節日", icon: "🎴" },
+      { word: "絵馬", kana: "えま", romaji: "ema", meaning: "繪馬 (神社祈願木牌)", category: "newyear", categoryName: "新年節日", icon: "🪵" },
+      { word: "富士山", kana: "ふじさん", romaji: "fujisan", meaning: "富士山 (初夢吉兆一富士二鷹三茄子)", category: "newyear", categoryName: "新年節日", icon: "🗻" },
+
       // 日常招呼 (greetings)
       { word: "おはよう", kana: "おはよう", romaji: "ohayou", meaning: "早安", category: "greetings", categoryName: "日常招呼" },
       { word: "こんにちは", kana: "こんにちは", romaji: "konnichiwa", meaning: "你好 / 午安", category: "greetings", categoryName: "日常招呼" },
@@ -1712,6 +2991,18 @@
       { word: "すみません", kana: "すみません", romaji: "sumimasen", meaning: "不好意思 / 對不起", category: "greetings", categoryName: "日常招呼" },
       { word: "はい", kana: "はい", romaji: "hai", meaning: "是 / 好的", category: "greetings", categoryName: "日常招呼" },
       { word: "いいえ", kana: "いいえ", romaji: "iie", meaning: "不 / 不是", category: "greetings", categoryName: "日常招呼" },
+      { word: "はじめまして", kana: "はじめまして", romaji: "hajimemashite", meaning: "初次見面", category: "greetings", categoryName: "日常招呼" },
+      { word: "よろしくお願いします", kana: "よろしくおねがいします", romaji: "yoroshikuonegaishimasu", meaning: "請多指教", category: "greetings", categoryName: "日常招呼" },
+      { word: "お願いします", kana: "おねがいします", romaji: "onegaishimasu", meaning: "拜託了 / 麻煩您", category: "greetings", categoryName: "日常招呼" },
+      { word: "どうぞ", kana: "どうぞ", romaji: "douzo", meaning: "請", category: "greetings", categoryName: "日常招呼" },
+      { word: "どうも", kana: "どうも", romaji: "doumo", meaning: "謝謝 / 你好", category: "greetings", categoryName: "日常招呼" },
+      { word: "ごめんなさい", kana: "ごめんなさい", romaji: "gomennasai", meaning: "對不起 / 抱歉", category: "greetings", categoryName: "日常招呼" },
+      { word: "お疲れ様でした", kana: "おつかれさまでした", romaji: "otsukaresamadeshita", meaning: "辛苦了", category: "greetings", categoryName: "日常招呼" },
+      { word: "いただきます", kana: "いただきます", romaji: "itadakimasu", meaning: "我要開動了", category: "greetings", categoryName: "日常招呼" },
+      { word: "ごちそうさまでした", kana: "ごちそうさまでした", romaji: "gochisousamadeshita", meaning: "多謝款待", category: "greetings", categoryName: "日常招呼" },
+      { word: "行ってきます", kana: "いってきます", romaji: "ittekimasu", meaning: "我出門了", category: "greetings", categoryName: "日常招呼" },
+      { word: "行ってらっしゃい", kana: "いってらっしゃい", romaji: "itterasshai", meaning: "請慢走 / 路上小心", category: "greetings", categoryName: "日常招呼" },
+      { word: "ただいま", kana: "ただいま", romaji: "tadaima", meaning: "我回來了", category: "greetings", categoryName: "日常招呼" },
 
       // 數字與時間 (time)
       { word: "一", kana: "いち", romaji: "ichi", meaning: "一 (數字)", category: "time", categoryName: "數字時間" },
@@ -1896,7 +3187,21 @@
       }
 
       if (!currentStrokeKana && flatKanaList.length > 0) {
-        selectStrokeKana(flatKanaList[0].kana);
+        selectStrokeKana(flatKanaList[0].kana, false);
+      }
+    }
+
+    // 從圖表選取假名時，同步更新發音、筆順與書寫練習。
+    function selectKanaForStudy(kana) {
+      initializeStrokeLesson();
+      document.getElementById("strokeKanaSelect").value = kana;
+      selectStrokeKana(kana);
+
+      if (window.matchMedia("(max-width: 600px)").matches) {
+        document.getElementById("strokeContainer").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
       }
     }
 
@@ -1926,11 +3231,27 @@
     }
 
     // 依 Unicode 碼位載入單一假名的筆順 SVG，並驗證資料邊界。
-    async function selectStrokeKana(kana) {
+    async function selectStrokeKana(kana, shouldSpeak = true) {
       const selectedKana = flatKanaList.find(item => item.kana === kana);
       if (!selectedKana) return;
 
+      const selectedCard = Array.from(document.querySelectorAll(".kana-card"))
+        .find(card => card.dataset.kana === selectedKana.kana);
+      document.querySelectorAll(".kana-card.selected").forEach(card => {
+        card.classList.remove("selected");
+        card.setAttribute("aria-pressed", "false");
+      });
+      if (selectedCard) {
+        selectedCard.classList.add("selected");
+        selectedCard.setAttribute("aria-pressed", "true");
+      }
+      document.getElementById("strokeKanaSelect").value = selectedKana.kana;
+      if (shouldSpeak) {
+        speakKana(selectedKana.kana, selectedCard);
+      }
+
       currentStrokeKana = selectedKana.kana;
+      updatePracticeKanaNavigation();
       currentStrokeIndex = 0;
       strokePaths = [];
       strokePlaybackToken++;
@@ -1992,10 +3313,53 @@
       }
     }
 
+    // 依五十音表順序取得目前假名的前一個或下一個假名。
+    function getAdjacentStrokeKana(offset) {
+      if ((offset !== -1 && offset !== 1) || !currentStrokeKana) return null;
+      const currentIndex = flatKanaList.findIndex(
+        item => item.kana === currentStrokeKana
+      );
+      if (currentIndex < 0) return null;
+
+      return flatKanaList[currentIndex + offset] ?? null;
+    }
+
+    // 依目前假名更新書寫練習區的前後假名按鈕。
+    function updatePracticeKanaNavigation() {
+      const previousButton = document.getElementById("practiceKanaPreviousButton");
+      const nextButton = document.getElementById("practiceKanaNextButton");
+      const previousKana = getAdjacentStrokeKana(-1);
+      const nextKana = getAdjacentStrokeKana(1);
+
+      previousButton.disabled = !previousKana;
+      previousButton.textContent = previousKana
+        ? `← ${previousKana.kana}`
+        : "← —";
+      previousButton.setAttribute(
+        "aria-label",
+        previousKana ? `切換到上一個假名 ${previousKana.kana}` : "沒有上一個假名"
+      );
+
+      nextButton.disabled = !nextKana;
+      nextButton.textContent = nextKana ? `${nextKana.kana} →` : "— →";
+      nextButton.setAttribute(
+        "aria-label",
+        nextKana ? `切換到下一個假名 ${nextKana.kana}` : "沒有下一個假名"
+      );
+    }
+
+    // 選取書寫練習區目前假名的前一個或下一個假名。
+    function movePracticeKana(offset) {
+      const adjacentKana = getAdjacentStrokeKana(offset);
+      if (adjacentKana) {
+        selectStrokeKana(adjacentKana.kana);
+      }
+    }
+
     // 網路恢復後重新載入目前選取的假名筆順。
     function reloadStrokeData() {
       const kana = document.getElementById("strokeKanaSelect").value;
-      if (kana) selectStrokeKana(kana);
+      if (kana) selectStrokeKana(kana, false);
     }
 
     // 以 DOM API 建立筆順圖形；只繪製經允許字元檢查的路徑資料。
@@ -2046,6 +3410,7 @@
       const playbackToken = ++strokePlaybackToken;
       const playButton = document.getElementById("strokePlayButton");
       playButton.disabled = true;
+      speakKana(currentStrokeKana);
       for (let index = 0; index < strokePaths.length; index++) {
         if (playbackToken !== strokePlaybackToken) break;
         currentStrokeIndex = index;
@@ -2137,6 +3502,138 @@
 
     // 版本異動紀錄資料結構（結構化維護，避免直接拼接不可信字串）
     const changelogList = [
+      {
+        version: "v1.15.1",
+        date: "2026-12-10",
+        changes: [
+          "優化：重塑新年正月主題視覺風格，將原偏紅配色全面調整為日本正月「御祝金箔暖金 + 和紙象牙米色 + 暖金邊框」，徹底拉開與西洋「聖誕紅綠配」的視覺差異。",
+          "優化：更新新年專題學習區（お正月特集）為金箔暖金卡片與金飾水引徽章樣式，新年主題飄落特效升級為閃耀金粉與新春落櫻。"
+        ]
+      },
+      {
+        version: "v1.15.0",
+        date: "2026-12-10",
+        changes: [
+          "新增：全站「版面風格設定」模組（彈窗），提供 5 種和風與節慶視覺風格切換（🎄 聖誕節日、🎍 新年正月、🍁 楓葉秋景、❄️ 雪天冬日、🌸 經典和風）。",
+          "新增：風格切換時同步連動頁面色票變數、頁首裝飾標題、以及自適應飄落動態特效（雪花、落櫻、楓葉、冰雪粒子等），並持久化儲存使用者偏好。"
+        ]
+      },
+      {
+        version: "v1.14.0",
+        date: "2026-12-10",
+        changes: [
+          "新增：首頁「新年節日用語學習專區（お正月特集）」，收錄 16 個實用日本正月應景單字（含新年快樂、初詣、壓歲錢、鏡餅、門松、御節料理、年越蕎麥麵、初日出、破魔矢、福袋等），支援點擊真人朗讀發音與日本新年文化介紹。",
+          "新增：特輯排程設定支援「新年特輯」獨立排程週期（預設 12/26 ～ 01/31），非開啟時間內畫面自動完全隱藏。",
+          "新增：自我練習支援「🎍 新年用語聽音選義」專題測驗，並可從新年專區一鍵跳轉挑戰。",
+          "新增：N5 單字學習庫新增「🎍 新年節日」分類標籤與即時篩選。"
+        ]
+      },
+      {
+        version: "v1.13.0",
+        date: "2026-12-10",
+        changes: [
+          "新增：節慶特輯排程設定區塊（彈窗），可自由設定特輯開啟與關閉時間（預設 11/25 ～ 01/25），支援 LocalStorage 儲存與重設預設值。",
+          "優化：若當天非開啟時間內，特輯區塊畫面將完全自動隱藏不顯示，且測驗模式亦同步隱藏專題題型；開啟時間內才自動載入並呈現。"
+        ]
+      },
+      {
+        version: "v1.12.1",
+        date: "2026-12-10",
+        changes: [
+          "優化：聖誕節慶特輯預設調整為收合；僅在聖誕節前後一個月（11/25 ～ 01/25）自動展開，其餘時間預設收合，並記住使用者手動切換狀態。"
+        ]
+      },
+      {
+        version: "v1.12.0",
+        date: "2026-12-10",
+        changes: [
+          "新增：聖誕節日節慶風格主題（經典聖誕紅綠金調性、節日裝飾與輕量飄雪特效及開關）。",
+          "新增：首頁「聖誕節日用語學習專區」，收錄 16 個實用聖誕日語單字（含聖誕快樂、聖誕老人、馴鹿、禮物、聖誕樹、蛋糕、炸雞等），支援點擊真人朗讀發音與文化小常識。",
+          "新增：N5 單字學習庫新增「🎄 聖誕節日」分類與即時篩選。",
+          "新增：自我練習支援「🎄 聖誕用語聽音選義」專題聽力測驗，可從聖誕專區一鍵跳轉挑戰。"
+        ]
+      },
+      {
+        version: "v1.11.0",
+        date: "2026-12-10",
+        changes: [
+          "新增：自我練習支援「單字聽音選中文意思」測驗題型，出題自動朗讀並可隨時點擊重聽發音，提供 4 選 1 中文意思選項與假名提示功能；並支援在單字庫與自我練習間自由切換題型。"
+        ]
+      },
+      {
+        version: "v1.10.0",
+        date: "2026-12-10",
+        changes: [
+          "新增：N5 單字庫「日常招呼」擴充至 20 個常用會話單字（含初次見面、請多指教、拜託了、辛苦了、開動了、多謝款待、出門、慢走、我回來了等）。"
+        ]
+      },
+      {
+        version: "v1.9.9",
+        date: "2026-12-10",
+        changes: [
+          "新增：發音練習、答對測驗或已儲存學習筆記會自動完成當日打卡，並更新連續與累計天數。"
+        ]
+      },
+      {
+        version: "v1.9.8",
+        date: "2026-12-10",
+        changes: [
+          "修正：書寫練習區改為沿五十音標準順序選取前後假名，例如「あ→い→う→え→お→か」；首尾不循環。"
+        ]
+      },
+      {
+        version: "v1.9.7",
+        date: "2026-12-10",
+        changes: [
+          "新增：書寫練習區可點選同母音欄位的上方與下方假名，並同步更新筆順與發音。"
+        ]
+      },
+      {
+        version: "v1.9.6",
+        date: "2026-12-10",
+        changes: [
+          "修正：點選五十音筆順動畫「從頭播放」時，同步播放目前假名發音。"
+        ]
+      },
+      {
+        version: "v1.9.5",
+        date: "2026-12-03",
+        changes: [
+          "優化：將縮小的「測試發音」按鈕移至版本號旁。",
+          "優化：五十音學習、自我練習、N5 單字與學習簽到改為手機版兩排 2×2 排列。"
+        ]
+      },
+      {
+        version: "v1.8.1",
+        date: "2026-12-03",
+        changes: [
+          "優化：手機版模式按鈕改為兩欄排列，完整顯示各模式並移除橫向捲動。",
+          "優化：手機版發音練習入口加寬並增加觸控高度。"
+        ]
+      },
+      {
+        version: "v1.8.0",
+        date: "2026-12-03",
+        changes: [
+          "優化：將發音來源與測試發音收納於獨立彈窗，點選「發音練習」按鈕即可開啟。",
+          "優化：支援點擊遮罩或按 Esc 關閉發音練習彈窗，並在關閉後還原焦點。"
+        ]
+      },
+      {
+        version: "v1.7.1",
+        date: "2026-12-03",
+        changes: [
+          "修正：進入五十音學習畫面時自動載入第一個假名「あ」的筆順，不自動播放語音。"
+        ]
+      },
+      {
+        version: "v1.7.0",
+        date: "2026-12-03",
+        changes: [
+          "優化：整合五十音圖表與筆順動畫、書寫練習；點選假名即可同步發音並切換筆順內容。",
+          "優化：手機版以單欄呈現學習內容，選取假名後自動移至筆順區；五十音假名改為可鍵盤操作的按鈕。"
+        ]
+      },
       {
         version: "v1.6.0",
         date: "2026-11-27",
@@ -2250,6 +3747,22 @@
       document.getElementById("changelogModal").classList.add("active");
     }
 
+    // 開啟發音練習彈窗並將焦點移至關閉按鈕。
+    function openAudioPracticeModal() {
+      const modal = document.getElementById("audioPracticeModal");
+      modal.classList.add("active");
+      modal.setAttribute("aria-hidden", "false");
+      document.getElementById("audioPracticeCloseButton").focus();
+    }
+
+    // 關閉發音練習彈窗並將焦點還原至開啟按鈕。
+    function closeAudioPracticeModal() {
+      const modal = document.getElementById("audioPracticeModal");
+      modal.classList.remove("active");
+      modal.setAttribute("aria-hidden", "true");
+      document.getElementById("audioPracticeOpenButton").focus();
+    }
+
     // 關閉異動紀錄彈窗
     function closeChangelogModal() {
       document.getElementById("changelogModal").classList.remove("active");
@@ -2257,20 +3770,857 @@
 
     // 鍵盤 Esc 關閉與點擊遮罩關閉處理
     window.addEventListener("keydown", (e) => {
+      const audioModal = document.getElementById("audioPracticeModal");
+      if (audioModal.classList.contains("active")) {
+        if (e.key === "Escape") {
+          closeAudioPracticeModal();
+        } else if (e.key === "Tab") {
+          const focusableElements = audioModal.querySelectorAll("button:not(:disabled), select:not(:disabled)");
+          const firstElement = focusableElements[0];
+          const lastElement = focusableElements[focusableElements.length - 1];
+
+          if (e.shiftKey && document.activeElement === firstElement) {
+            e.preventDefault();
+            lastElement.focus();
+          } else if (!e.shiftKey && document.activeElement === lastElement) {
+            e.preventDefault();
+            firstElement.focus();
+          }
+        }
+        return;
+      }
+
       if (e.key === "Escape") {
+        const themeModal = document.getElementById("themeConfigModal");
+        if (themeModal && themeModal.classList.contains("active")) {
+          closeThemeConfigModal();
+          return;
+        }
+        const scheduleModal = document.getElementById("scheduleConfigModal");
+        if (scheduleModal && scheduleModal.classList.contains("active")) {
+          closeScheduleConfigModal();
+          return;
+        }
         closeChangelogModal();
       }
     });
 
+    // ==========================================
+    // 全站版面風格主題模組 (聖誕 / 新年 / 楓葉 / 雪天 / 經典)
+    // ==========================================
+    const THEME_STORAGE_KEY = "jp_theme_style_v1";
+
+    const THEME_CONFIGS = {
+      christmas: {
+        id: "christmas",
+        name: "聖誕節日",
+        icon: "🎄",
+        tag: "節慶熱門",
+        badge: "🎄 聖誕",
+        headerDeco: "❄️ 🎄 ⛄ 🔔 🎁 ❄️",
+        mainTitle: "🎄 日語平假名五十音學習 🎅",
+        subtitle: "❄️ メリークリスマス！聖誕節日特別版 ‧ 點選假名或單字即可聆聽發音 ❄️",
+        chars: ["❄", "❅", "❆", "•"],
+        floatColor: "#93c5fd",
+        toggleLabel: "❄️ 飄雪",
+        colors: ["#dc2626", "#15803d", "#d97706"],
+        desc: "經典紅綠金聖誕配色，漫天雪花飄落，充滿歡樂節慶氣氛。"
+      },
+      newyear: {
+        id: "newyear",
+        name: "新年正月",
+        icon: "🎍",
+        tag: "金箔御祝",
+        badge: "🎍 新年",
+        headerDeco: "🎍 🌅 ⛩️ 🪙 ✨ 🎍",
+        mainTitle: "🎍 日語平假名五十音學習 🌅",
+        subtitle: "🎍 謹賀新年！御祝金箔正月特別版 ‧ 點選假名或單字即可聆聽發音 🎍",
+        chars: ["✨", "🏮", "🌸", "🧧", "🪙"],
+        floatColor: "#f59e0b",
+        toggleLabel: "✨ 金粉",
+        colors: ["#b45309", "#f59e0b", "#78350f"],
+        desc: "日本正月御祝金箔與和紙象牙米色調，漫天金粉與落櫻飄落，典雅華貴且徹底有別於西洋聖誕紅綠。"
+      },
+      autumn: {
+        id: "autumn",
+        name: "楓葉秋景",
+        icon: "🍁",
+        tag: "四季和風",
+        badge: "🍁 楓葉",
+        headerDeco: "🍁 🍂 🌾 🌰 🍵 🍁",
+        mainTitle: "🍁 日語平假名五十音學習 🍂",
+        subtitle: "🍁 秋の紅葉！秋季和風特別版 ‧ 點選假名或單字即可聆聽發音 🍁",
+        chars: ["🍁", "🍂", "🍃", "•"],
+        floatColor: "#ea580c",
+        toggleLabel: "🍁 落葉",
+        colors: ["#c2410c", "#b45309", "#854d0e"],
+        desc: "京都紅葉暖澄與琥珀金色調，片片楓葉靜靜飄落，典雅詩意。"
+      },
+      snow: {
+        id: "snow",
+        name: "雪天冬日",
+        icon: "❄️",
+        tag: "清爽純淨",
+        badge: "❄️ 雪天",
+        headerDeco: "❄️ 🌨️ ⛄ ⛸️ 🏔️ ❄️",
+        mainTitle: "❄️ 日語平假名五十音學習 ⛄",
+        subtitle: "❄️ 冬の雪景色！冬日清爽特別版 ‧ 點選假名或單字即可聆聽發音 ❄️",
+        chars: ["❄", "❅", "❆", "🌨"],
+        floatColor: "#38bdf8",
+        toggleLabel: "❄️ 飄雪",
+        colors: ["#0284c7", "#0369a1", "#0d9488"],
+        desc: "冰川藍與冬雪清爽調，雪花輕柔飛舞，寧靜澄澈的冬日美景。"
+      },
+      classic: {
+        id: "classic",
+        name: "經典和風",
+        icon: "🌸",
+        tag: "簡約清爽",
+        badge: "🌸 經典",
+        headerDeco: "🌸 ⛩️ 🎌 🍵 🍣 🌸",
+        mainTitle: "🇯🇵 日語平假名五十音學習 🌸",
+        subtitle: "🌸 點選假名或單字即可聆聽發音，支援筆順動畫與書寫練習 🌸",
+        chars: ["🌸", "•", "✨"],
+        floatColor: "#f472b6",
+        toggleLabel: "🌸 落花",
+        colors: ["#2563eb", "#059669", "#d97706"],
+        desc: "標準五十音藍色系與櫻花點綴，視覺清晰直覺，專注高效學習。"
+      }
+    };
+
+    let currentTheme = "christmas";
+
+    // 取得當前套用的版面風格
+    function getCurrentTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved && THEME_CONFIGS[saved]) {
+          return saved;
+        }
+      } catch (e) {}
+      return "christmas";
+    }
+
+    // 套用指定版面風格
+    function applyTheme(themeId) {
+      if (!THEME_CONFIGS[themeId]) themeId = "christmas";
+      currentTheme = themeId;
+      const theme = THEME_CONFIGS[themeId];
+
+      // 1. 設定 html attribute
+      document.documentElement.setAttribute("data-theme", themeId);
+
+      // 2. 更新頁首風格按鈕文字
+      const btn = document.getElementById("themeConfigOpenButton");
+      if (btn) {
+        btn.textContent = `🎨 風格: ${theme.name}`;
+      }
+
+      // 3. 更新頁首標題、裝飾與副標題
+      const headerDeco = document.getElementById("headerDecoration");
+      if (headerDeco) headerDeco.textContent = theme.headerDeco;
+
+      const headerTitle = document.getElementById("headerMainTitle");
+      if (headerTitle) headerTitle.textContent = theme.mainTitle;
+
+      const headerSubtitle = document.getElementById("headerSubtitle");
+      if (headerSubtitle) headerSubtitle.textContent = theme.subtitle;
+
+      // 4. 重建飄落特效粒子
+      initSnowEffect();
+
+      // 5. 儲存設定
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, themeId);
+      } catch (e) {}
+
+      // 6. 若彈窗開啟中，更新選中狀態
+      renderThemePicker();
+    }
+
+    // 開啟版面風格彈窗
+    function openThemeConfigModal() {
+      renderThemePicker();
+      const modal = document.getElementById("themeConfigModal");
+      if (modal) {
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+        const closeBtn = document.getElementById("themeConfigCloseButton");
+        if (closeBtn) closeBtn.focus();
+      }
+    }
+
+    // 關閉版面風格彈窗
+    function closeThemeConfigModal() {
+      const modal = document.getElementById("themeConfigModal");
+      if (modal) {
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+        const openBtn = document.getElementById("themeConfigOpenButton");
+        if (openBtn) openBtn.focus();
+      }
+    }
+
+    // 渲染風格選擇卡片
+    function renderThemePicker() {
+      const grid = document.getElementById("themePickerGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      Object.values(THEME_CONFIGS).forEach(theme => {
+        const card = document.createElement("div");
+        card.className = `theme-card ${currentTheme === theme.id ? "active" : ""}`;
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", `選擇 ${theme.name} 風格`);
+
+        const headerDiv = document.createElement("div");
+        headerDiv.className = "theme-card-header";
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "theme-card-title";
+        titleDiv.innerHTML = `<span>${theme.icon}</span> <span>${theme.name}</span>`;
+
+        const badgeDiv = document.createElement("div");
+        badgeDiv.className = "theme-card-badge";
+        badgeDiv.textContent = currentTheme === theme.id ? "✓ 使用中" : theme.tag;
+        if (currentTheme !== theme.id) {
+          badgeDiv.style.background = "#e2e8f0";
+          badgeDiv.style.color = "#475569";
+        }
+
+        headerDiv.appendChild(titleDiv);
+        headerDiv.appendChild(badgeDiv);
+
+        const colorsDiv = document.createElement("div");
+        colorsDiv.className = "theme-card-colors";
+        theme.colors.forEach(c => {
+          const dot = document.createElement("span");
+          dot.className = "theme-color-dot";
+          dot.style.backgroundColor = c;
+          colorsDiv.appendChild(dot);
+        });
+
+        const descDiv = document.createElement("div");
+        descDiv.className = "theme-card-desc";
+        descDiv.textContent = theme.desc;
+
+        card.appendChild(headerDiv);
+        card.appendChild(colorsDiv);
+        card.appendChild(descDiv);
+
+        card.onclick = () => {
+          applyTheme(theme.id);
+        };
+        card.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            applyTheme(theme.id);
+          }
+        };
+
+        grid.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // 飄落特效邏輯 (自適應各主題)
+    // ==========================================
+    let snowActive = true;
+
+    // 飄落特效初始化與定時隨機雪花/落葉/落櫻
+    function initSnowEffect() {
+      const container = document.getElementById("snowContainer");
+      if (!container) return;
+      container.innerHTML = "";
+      const savedSnow = localStorage.getItem("jp_snow_effect_enabled");
+      if (savedSnow !== null) {
+        snowActive = savedSnow === "true";
+      }
+      const theme = THEME_CONFIGS[currentTheme] || THEME_CONFIGS.christmas;
+      const toggleBtn = document.getElementById("toggleSnowBtn");
+      if (toggleBtn) {
+        toggleBtn.textContent = `${theme.toggleLabel}: ${snowActive ? "開" : "關"}`;
+      }
+      if (!snowActive) return;
+
+      const floatChars = theme.chars || ["❄", "❅", "❆", "•"];
+      const flakeCount = 24;
+
+      for (let i = 0; i < flakeCount; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        flake.textContent = floatChars[Math.floor(Math.random() * floatChars.length)];
+        flake.style.color = theme.floatColor || "#93c5fd";
+        flake.style.left = `${Math.random() * 96}vw`;
+        flake.style.fontSize = `${0.85 + Math.random() * 1.1}rem`;
+        flake.style.opacity = `${0.35 + Math.random() * 0.55}`;
+        flake.style.animationDuration = `${6 + Math.random() * 8}s`;
+        flake.style.animationDelay = `${Math.random() * 6}s`;
+        container.appendChild(flake);
+      }
+    }
+
+    // 切換飄落效果開關
+    function toggleSnowEffect() {
+      snowActive = !snowActive;
+      localStorage.setItem("jp_snow_effect_enabled", String(snowActive));
+      initSnowEffect();
+    }
+
+    // 渲染聖誕用語專區卡片
+    function renderChristmasSection() {
+      const grid = document.getElementById("christmasGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      const christmasItems = n5VocabList.filter(item => item.category === "christmas");
+
+      christmasItems.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "christmas-card";
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", `${item.word}，假名：${item.kana}，中文：${item.meaning}，點擊播放發音`);
+
+        const topDiv = document.createElement("div");
+        topDiv.className = "christmas-card-top";
+
+        const wordSpan = document.createElement("span");
+        wordSpan.className = "christmas-card-word";
+        wordSpan.textContent = item.word;
+
+        const iconSpan = document.createElement("span");
+        iconSpan.className = "christmas-card-icon";
+        iconSpan.textContent = item.icon || "🎄";
+
+        topDiv.appendChild(wordSpan);
+        topDiv.appendChild(iconSpan);
+
+        const kanaDiv = document.createElement("div");
+        kanaDiv.className = "christmas-card-kana";
+        kanaDiv.textContent = item.kana;
+
+        const romajiDiv = document.createElement("div");
+        romajiDiv.className = "christmas-card-romaji";
+        romajiDiv.textContent = item.romaji;
+
+        const meaningDiv = document.createElement("div");
+        meaningDiv.className = "christmas-card-meaning";
+        meaningDiv.textContent = item.meaning;
+
+        card.appendChild(topDiv);
+        card.appendChild(kanaDiv);
+        card.appendChild(romajiDiv);
+        card.appendChild(meaningDiv);
+
+        card.onclick = () => {
+          speakKana(item.kana, card);
+        };
+        card.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            speakKana(item.kana, card);
+          }
+        };
+
+        grid.appendChild(card);
+      });
+    }
+
+    // 判斷日期是否在聖誕節（12/25）前後一個月內（11/25 ～ 翌年 01/25）
+    function isChristmasSeason(date = new Date()) {
+      const month = date.getMonth() + 1; // 1 ~ 12
+      const day = date.getDate();
+      // 11/25 ~ 12/31 或 01/01 ~ 01/25
+      if (month === 12) return true;
+      if (month === 11 && day >= 25) return true;
+      if (month === 1 && day <= 25) return true;
+      return false;
+    }
+
+    // 初始化聖誕專區狀態：預設收合，僅在聖誕節前後一個月自動展開，並記住使用者手動切換
+    function initChristmasSectionState() {
+      const content = document.getElementById("christmasContent");
+      const btn = document.getElementById("btnToggleChristmasSection");
+      if (!content || !btn) return;
+
+      let userPreference = null;
+      try {
+        userPreference = sessionStorage.getItem("jp_xmas_section_manual_toggle");
+      } catch (e) {}
+
+      let shouldExpand = false;
+      if (userPreference !== null) {
+        shouldExpand = userPreference === "expanded";
+      } else {
+        // 預設為收合，僅在聖誕節前後一個月（11/25 ~ 01/25）才自動展開
+        shouldExpand = isChristmasSeason();
+      }
+
+      content.style.display = shouldExpand ? "block" : "none";
+      btn.textContent = shouldExpand ? "收合特輯 ▲" : "展開特輯 ▼";
+    }
+
+    // 收合或展開聖誕專區
+    function toggleChristmasSection(btn) {
+      const content = document.getElementById("christmasContent");
+      const toggleBtn = btn || document.getElementById("btnToggleChristmasSection");
+      if (!content || !toggleBtn) return;
+      const isHidden = content.style.display === "none";
+      content.style.display = isHidden ? "block" : "none";
+      toggleBtn.textContent = isHidden ? "收合特輯 ▲" : "展開特輯 ▼";
+      try {
+        sessionStorage.setItem("jp_xmas_section_manual_toggle", isHidden ? "expanded" : "collapsed");
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 新年節日專區邏輯 (お正月特集)
+    // ==========================================
+
+    // 渲染新年用語專區卡片
+    function renderNewYearSection() {
+      const grid = document.getElementById("newYearGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      const newYearItems = n5VocabList.filter(item => item.category === "newyear");
+
+      newYearItems.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "newyear-card";
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", `${item.word}，假名：${item.kana}，中文：${item.meaning}，點擊播放發音`);
+
+        const topDiv = document.createElement("div");
+        topDiv.className = "newyear-card-top";
+
+        const wordSpan = document.createElement("span");
+        wordSpan.className = "newyear-card-word";
+        wordSpan.textContent = item.word;
+
+        const iconSpan = document.createElement("span");
+        iconSpan.className = "newyear-card-icon";
+        iconSpan.textContent = item.icon || "🎍";
+
+        topDiv.appendChild(wordSpan);
+        topDiv.appendChild(iconSpan);
+
+        const kanaDiv = document.createElement("div");
+        kanaDiv.className = "newyear-card-kana";
+        kanaDiv.textContent = item.kana;
+
+        const romajiDiv = document.createElement("div");
+        romajiDiv.className = "newyear-card-romaji";
+        romajiDiv.textContent = item.romaji;
+
+        const meaningDiv = document.createElement("div");
+        meaningDiv.className = "newyear-card-meaning";
+        meaningDiv.textContent = item.meaning;
+
+        card.appendChild(topDiv);
+        card.appendChild(kanaDiv);
+        card.appendChild(romajiDiv);
+        card.appendChild(meaningDiv);
+
+        card.onclick = () => {
+          speakKana(item.kana, card);
+        };
+        card.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            speakKana(item.kana, card);
+          }
+        };
+
+        grid.appendChild(card);
+      });
+    }
+
+    // 判斷日期是否在新年節慶期間（12/26 ～ 翌年 01/31）
+    function isNewYearSeason(date = new Date()) {
+      const month = date.getMonth() + 1; // 1 ~ 12
+      const day = date.getDate();
+      if (month === 12 && day >= 26) return true;
+      if (month === 1) return true;
+      return false;
+    }
+
+    // 初始化新年專區狀態：預設收合，在新年期間自動展開，並記住使用者手動切換
+    function initNewYearSectionState() {
+      const content = document.getElementById("newYearContent");
+      const btn = document.getElementById("btnToggleNewYearSection");
+      if (!content || !btn) return;
+
+      let userPreference = null;
+      try {
+        userPreference = sessionStorage.getItem("jp_newyear_section_manual_toggle");
+      } catch (e) {}
+
+      let shouldExpand = false;
+      if (userPreference !== null) {
+        shouldExpand = userPreference === "expanded";
+      } else {
+        shouldExpand = isNewYearSeason();
+      }
+
+      content.style.display = shouldExpand ? "block" : "none";
+      btn.textContent = shouldExpand ? "收合特輯 ▲" : "展開特輯 ▼";
+    }
+
+    // 收合或展開新年專區
+    function toggleNewYearSection(btn) {
+      const content = document.getElementById("newYearContent");
+      const toggleBtn = btn || document.getElementById("btnToggleNewYearSection");
+      if (!content || !toggleBtn) return;
+      const isHidden = content.style.display === "none";
+      content.style.display = isHidden ? "block" : "none";
+      toggleBtn.textContent = isHidden ? "收合特輯 ▲" : "展開特輯 ▼";
+      try {
+        sessionStorage.setItem("jp_newyear_section_manual_toggle", isHidden ? "expanded" : "collapsed");
+      } catch (e) {}
+    }
+
+    // 快速啟動新年專題測驗
+    function startNewYearQuiz() {
+      switchMode("quiz");
+      switchQuizType("audioNewYear");
+    }
+
+    // ==========================================
+    // 聖誕與新年節慶特輯排程設定模組 (LocalStorage 持久化)
+    // ==========================================
+    const SCHEDULE_STORAGE_KEY = "jp_christmas_schedule_config_v1";
+    const NEWYEAR_SCHEDULE_STORAGE_KEY = "jp_newyear_schedule_config_v1";
+
+    // 取得預設的聖誕排程期間（聖誕節前後一個月：當年 11/25 至翌年 01/25）
+    function getDefaultScheduleRange() {
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth() + 1;
+      const baseYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+      return {
+        startDate: `${baseYear}-11-25`,
+        endDate: `${baseYear + 1}-01-25`
+      };
+    }
+
+    // 取得預設的新年排程期間（當年 12/26 至翌年 01/31）
+    function getDefaultNewYearScheduleRange() {
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth() + 1;
+      const baseYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+      return {
+        startDate: `${baseYear}-12-26`,
+        endDate: `${baseYear + 1}-01-31`
+      };
+    }
+
+    // 讀取聖誕特輯排程設定
+    function getScheduleConfig() {
+      try {
+        const raw = localStorage.getItem(SCHEDULE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.startDate === "string" && typeof parsed.endDate === "string") {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return getDefaultScheduleRange();
+    }
+
+    // 讀取新年特輯排程設定
+    function getNewYearScheduleConfig() {
+      try {
+        const raw = localStorage.getItem(NEWYEAR_SCHEDULE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.startDate === "string" && typeof parsed.endDate === "string") {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return getDefaultNewYearScheduleRange();
+    }
+
+    // 儲存聖誕特輯排程設定
+    function saveScheduleConfigData(config) {
+      try {
+        localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(config));
+      } catch (e) {
+        console.error("聖誕排程儲存失敗：", e);
+      }
+    }
+
+    // 儲存新年特輯排程設定
+    function saveNewYearScheduleConfigData(config) {
+      try {
+        localStorage.setItem(NEWYEAR_SCHEDULE_STORAGE_KEY, JSON.stringify(config));
+      } catch (e) {
+        console.error("新年排程儲存失敗：", e);
+      }
+    }
+
+    // 判斷指定日期是否落在聖誕排程開啟期間內
+    function isChristmasScheduleActive(date = new Date()) {
+      const config = getScheduleConfig();
+      const dateKey = formatDateKey(date);
+      if (!config.startDate || !config.endDate) return true;
+      return dateKey >= config.startDate && dateKey <= config.endDate;
+    }
+
+    // 判斷指定日期是否落在新年排程開啟期間內
+    function isNewYearScheduleActive(date = new Date()) {
+      const config = getNewYearScheduleConfig();
+      const dateKey = formatDateKey(date);
+      if (!config.startDate || !config.endDate) return true;
+      return dateKey >= config.startDate && dateKey <= config.endDate;
+    }
+
+    // 套用聖誕特輯排程至畫面顯示
+    function applyChristmasScheduleDisplay() {
+      const section = document.getElementById("christmasSection");
+      const quizXmasBtn = document.getElementById("btnQuizChristmas");
+      const isActive = isChristmasScheduleActive();
+
+      if (section) {
+        section.style.display = isActive ? "block" : "none";
+      }
+      if (quizXmasBtn) {
+        quizXmasBtn.style.display = isActive ? "inline-block" : "none";
+      }
+
+      if (isActive) {
+        initChristmasSectionState();
+      } else {
+        if (typeof currentQuizType !== "undefined" && currentQuizType === "audioChristmas") {
+          switchQuizType("audioVocab");
+        }
+      }
+      return isActive;
+    }
+
+    // 套用新年特輯排程至畫面顯示：若非開啟時間內，畫面不顯示新年特輯區塊
+    function applyNewYearScheduleDisplay() {
+      const section = document.getElementById("newYearSection");
+      const quizNyBtn = document.getElementById("btnQuizNewYear");
+      const isActive = isNewYearScheduleActive();
+
+      if (section) {
+        section.style.display = isActive ? "block" : "none";
+      }
+      if (quizNyBtn) {
+        quizNyBtn.style.display = isActive ? "inline-block" : "none";
+      }
+
+      if (isActive) {
+        initNewYearSectionState();
+      } else {
+        if (typeof currentQuizType !== "undefined" && currentQuizType === "audioNewYear") {
+          switchQuizType("audioVocab");
+        }
+      }
+      return isActive;
+    }
+
+    // 開啟特輯排程設定彈窗
+    function openScheduleConfigModal() {
+      const modal = document.getElementById("scheduleConfigModal");
+      const startInput = document.getElementById("scheduleStartDateInput");
+      const endInput = document.getElementById("scheduleEndDateInput");
+      const config = getScheduleConfig();
+
+      if (startInput) startInput.value = config.startDate;
+      if (endInput) endInput.value = config.endDate;
+
+      const nyStartInput = document.getElementById("nyScheduleStartDateInput");
+      const nyEndInput = document.getElementById("nyScheduleEndDateInput");
+      const nyConfig = getNewYearScheduleConfig();
+
+      if (nyStartInput) nyStartInput.value = nyConfig.startDate;
+      if (nyEndInput) nyEndInput.value = nyConfig.endDate;
+
+      updateScheduleModalNotice();
+
+      modal.classList.add("active");
+      modal.setAttribute("aria-hidden", "false");
+      const closeBtn = document.getElementById("scheduleConfigCloseButton");
+      if (closeBtn) closeBtn.focus();
+    }
+
+    // 關閉特輯排程設定彈窗
+    function closeScheduleConfigModal() {
+      const modal = document.getElementById("scheduleConfigModal");
+      modal.classList.remove("active");
+      modal.setAttribute("aria-hidden", "true");
+      const openBtn = document.getElementById("scheduleConfigOpenButton");
+      if (openBtn) openBtn.focus();
+    }
+
+    // 即時更新彈窗中的各特輯狀態提示
+    function updateScheduleModalNotice() {
+      const today = getTodayStr();
+
+      // 1. 聖誕特輯狀態提示
+      const notice = document.getElementById("scheduleStatusNotice");
+      const startInput = document.getElementById("scheduleStartDateInput");
+      const endInput = document.getElementById("scheduleEndDateInput");
+      if (notice && startInput && endInput) {
+        const start = startInput.value;
+        const end = endInput.value;
+        if (!start || !end) {
+          notice.className = "schedule-status-notice inactive";
+          notice.textContent = "⚠️ 請完整選擇聖誕特輯開啟與關閉日期。";
+        } else if (start > end) {
+          notice.className = "schedule-status-notice inactive";
+          notice.textContent = "⚠️ 開啟日期不能晚於關閉日期，請檢查設定。";
+        } else {
+          const active = today >= start && today <= end;
+          if (active) {
+            notice.className = "schedule-status-notice active";
+            notice.innerHTML = `🟢 <strong>開啟中</strong>：今天（${today}）位於開放時間內，特輯區塊將<strong>顯示於畫面</strong>。`;
+          } else {
+            notice.className = "schedule-status-notice inactive";
+            notice.innerHTML = `⚪ <strong>未開啟</strong>：今天（${today}）非開放時間內，特輯區塊將<strong>自動不顯示於畫面</strong>。`;
+          }
+        }
+      }
+
+      // 2. 新年特輯狀態提示
+      const nyNotice = document.getElementById("nyScheduleStatusNotice");
+      const nyStartInput = document.getElementById("nyScheduleStartDateInput");
+      const nyEndInput = document.getElementById("nyScheduleEndDateInput");
+      if (nyNotice && nyStartInput && nyEndInput) {
+        const nyStart = nyStartInput.value;
+        const nyEnd = nyEndInput.value;
+        if (!nyStart || !nyEnd) {
+          nyNotice.className = "schedule-status-notice inactive";
+          nyNotice.textContent = "⚠️ 請完整選擇新年特輯開啟與關閉日期。";
+        } else if (nyStart > nyEnd) {
+          nyNotice.className = "schedule-status-notice inactive";
+          nyNotice.textContent = "⚠️ 開啟日期不能晚於關閉日期，請檢查設定。";
+        } else {
+          const nyActive = today >= nyStart && today <= nyEnd;
+          if (nyActive) {
+            nyNotice.className = "schedule-status-notice active";
+            nyNotice.innerHTML = `🟢 <strong>開啟中</strong>：今天（${today}）位於開放時間內，特輯區塊將<strong>顯示於畫面</strong>。`;
+          } else {
+            nyNotice.className = "schedule-status-notice inactive";
+            nyNotice.innerHTML = `⚪ <strong>未開啟</strong>：今天（${today}）非開放時間內，特輯區塊將<strong>自動不顯示於畫面</strong>。`;
+          }
+        }
+      }
+    }
+
+    // 儲存並套用全部排程設定
+    function saveScheduleConfig() {
+      // 聖誕特輯
+      const startInput = document.getElementById("scheduleStartDateInput");
+      const endInput = document.getElementById("scheduleEndDateInput");
+      const start = startInput ? startInput.value : "";
+      const end = endInput ? endInput.value : "";
+
+      if (!start || !end) {
+        alert("請完整選擇聖誕特輯的開啟與關閉日期！");
+        return;
+      }
+      if (start > end) {
+        alert("聖誕特輯開啟日期不能晚於關閉日期，請重新調整！");
+        return;
+      }
+
+      // 新年特輯
+      const nyStartInput = document.getElementById("nyScheduleStartDateInput");
+      const nyEndInput = document.getElementById("nyScheduleEndDateInput");
+      const nyStart = nyStartInput ? nyStartInput.value : "";
+      const nyEnd = nyEndInput ? nyEndInput.value : "";
+
+      if (!nyStart || !nyEnd) {
+        alert("請完整選擇新年特輯的開啟與關閉日期！");
+        return;
+      }
+      if (nyStart > nyEnd) {
+        alert("新年特輯開啟日期不能晚於關閉日期，請重新調整！");
+        return;
+      }
+
+      saveScheduleConfigData({ startDate: start, endDate: end });
+      saveNewYearScheduleConfigData({ startDate: nyStart, endDate: nyEnd });
+
+      const xmasActive = applyChristmasScheduleDisplay();
+      const nyActive = applyNewYearScheduleDisplay();
+      closeScheduleConfigModal();
+
+      const messages = [];
+      messages.push(xmasActive ? "🎄 聖誕特輯：開啟顯示中" : "🎄 聖誕特輯：非開放時間已隱藏");
+      messages.push(nyActive ? "🎍 新年特輯：開啟顯示中" : "🎍 新年特輯：非開放時間已隱藏");
+      alert(`排程已儲存並套用！\n${messages.join("\n")}`);
+    }
+
+    // 重設聖誕排程為預設值
+    function resetChristmasScheduleConfig() {
+      const defaults = getDefaultScheduleRange();
+      const startInput = document.getElementById("scheduleStartDateInput");
+      const endInput = document.getElementById("scheduleEndDateInput");
+      if (startInput) startInput.value = defaults.startDate;
+      if (endInput) endInput.value = defaults.endDate;
+      updateScheduleModalNotice();
+    }
+
+    // 重設新年排程為預設值
+    function resetNewYearScheduleConfig() {
+      const defaults = getDefaultNewYearScheduleRange();
+      const startInput = document.getElementById("nyScheduleStartDateInput");
+      const endInput = document.getElementById("nyScheduleEndDateInput");
+      if (startInput) startInput.value = defaults.startDate;
+      if (endInput) endInput.value = defaults.endDate;
+      updateScheduleModalNotice();
+    }
+
+    // 快速啟動聖誕專題測驗
+    function startChristmasQuiz() {
+      switchMode("quiz");
+      switchQuizType("audioChristmas");
+    }
+
     // 初始化渲染
     window.onload = () => {
+      applyTheme(getCurrentTheme());
       renderGrid();
+      initializeStrokeLesson();
+      renderChristmasSection();
+      renderNewYearSection();
+      applyChristmasScheduleDisplay();
+      applyNewYearScheduleDisplay();
       // 初始化今日簽到記錄資料庫
       const data = loadCheckinData();
       ensureTodayEntry(data);
       saveCheckinData(data);
     };
   </script>
+
+  <!-- 發音練習彈窗 -->
+  <div id="audioPracticeModal" class="modal-overlay" aria-hidden="true" onclick="if(event.target === this) closeAudioPracticeModal()">
+    <section class="modal-content audio-modal-content" role="dialog" aria-modal="true" aria-labelledby="audioPracticeTitle">
+      <div class="modal-header">
+        <h2 id="audioPracticeTitle">測試發音</h2>
+        <button type="button" id="audioPracticeCloseButton" class="modal-close-btn" onclick="closeAudioPracticeModal()" aria-label="關閉">&times;</button>
+      </div>
+      <div class="audio-modal-body">
+        <div class="audio-control-bar">
+          <label for="audioSourceSelect">🔊 <strong>發音來源</strong></label>
+          <select id="audioSourceSelect" onchange="onAudioSourceChange()">
+            <option value="online" selected>線上真人發音（推薦，清晰穩定）</option>
+            <option value="auto">自動偵測（優先系統日語 TTS，若無切換線上）</option>
+            <option value="tts">本機系統語音 (Web Speech API)</option>
+          </select>
+          <button type="button" class="test-audio-btn" onclick="speakKana('あ', this)">🔊 測試發音（あ）</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <!-- 版本異動紀錄彈窗 -->
   <div id="changelogModal" class="modal-overlay" onclick="if(event.target === this) closeChangelogModal()">
@@ -2281,6 +4631,85 @@
       </div>
       <div class="modal-body" id="changelogModalBody"></div>
     </div>
+  </div>
+
+  <!-- 特輯排程設定彈窗 -->
+  <div id="scheduleConfigModal" class="modal-overlay" aria-hidden="true" onclick="if(event.target === this) closeScheduleConfigModal()">
+    <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="scheduleConfigTitle" style="max-width: 580px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <h2 id="scheduleConfigTitle">⚙️ 節慶特輯排程設定</h2>
+        <button type="button" id="scheduleConfigCloseButton" class="modal-close-btn" onclick="closeScheduleConfigModal()" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 20px;">
+        <p style="font-size: 0.9rem; color: #475569; margin-bottom: 16px; line-height: 1.5;">
+          可自由設定各節慶特輯的開放顯示期間。<strong>若非開啟時間內，畫面將自動不顯示該區塊</strong>。
+        </p>
+
+        <!-- 🎄 聖誕特輯排程分組 -->
+        <div style="background: #fff5f5; border: 1px solid #fecaca; border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+          <h3 style="font-size: 1rem; color: #991b1b; margin-top: 0; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+            <span>🎄 聖誕節慶特輯</span>
+            <button type="button" class="btn-reset-schedule" onclick="resetChristmasScheduleConfig()">重設預設期間 (11/25 ~ 01/25)</button>
+          </h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+            <div class="schedule-form-group">
+              <label for="scheduleStartDateInput"><strong>開啟日期：</strong></label>
+              <input type="date" id="scheduleStartDateInput" class="schedule-date-input" oninput="updateScheduleModalNotice()">
+            </div>
+            <div class="schedule-form-group">
+              <label for="scheduleEndDateInput"><strong>關閉日期：</strong></label>
+              <input type="date" id="scheduleEndDateInput" class="schedule-date-input" oninput="updateScheduleModalNotice()">
+            </div>
+          </div>
+          <div id="scheduleStatusNotice" class="schedule-status-notice" style="margin-top: 10px;"></div>
+        </div>
+
+        <!-- 🎍 新年特輯排程分組 -->
+        <div style="background: #fffbf0; border: 1px solid #fed7aa; border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+          <h3 style="font-size: 1rem; color: #9f1239; margin-top: 0; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+            <span>🎍 新年節慶特輯</span>
+            <button type="button" class="btn-reset-schedule" onclick="resetNewYearScheduleConfig()">重設預設期間 (12/26 ~ 01/31)</button>
+          </h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+            <div class="schedule-form-group">
+              <label for="nyScheduleStartDateInput"><strong>開啟日期：</strong></label>
+              <input type="date" id="nyScheduleStartDateInput" class="schedule-date-input" oninput="updateScheduleModalNotice()">
+            </div>
+            <div class="schedule-form-group">
+              <label for="nyScheduleEndDateInput"><strong>關閉日期：</strong></label>
+              <input type="date" id="nyScheduleEndDateInput" class="schedule-date-input" oninput="updateScheduleModalNotice()">
+            </div>
+          </div>
+          <div id="nyScheduleStatusNotice" class="schedule-status-notice" style="margin-top: 10px;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; align-items: center; margin-top: 20px; gap: 10px;">
+          <button type="button" class="btn-cancel-schedule" onclick="closeScheduleConfigModal()">取消</button>
+          <button type="button" class="btn-save-schedule" onclick="saveScheduleConfig()">💾 儲存並套用全部排程</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 版面風格設定彈窗 -->
+  <div id="themeConfigModal" class="modal-overlay" aria-hidden="true" onclick="if(event.target === this) closeThemeConfigModal()">
+    <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="themeConfigTitle" style="max-width: 680px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <h2 id="themeConfigTitle">🎨 版面風格設定</h2>
+        <button type="button" id="themeConfigCloseButton" class="modal-close-btn" onclick="closeThemeConfigModal()" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 20px;">
+        <p style="font-size: 0.9rem; color: #475569; margin-bottom: 8px; line-height: 1.5;">
+          可自由選擇全站視覺主題，包含代表性節日與四季和風色彩，並自動切換對應背景飄落特效與介面色調。
+        </p>
+
+        <div class="theme-picker-grid" id="themePickerGrid"></div>
+
+        <div style="display: flex; justify-content: flex-end; align-items: center; margin-top: 24px; gap: 10px;">
+          <button type="button" class="btn-cancel-schedule" onclick="closeThemeConfigModal()">完成</button>
+        </div>
+      </div>
+    </section>
   </div>
 </body>
 </html>
