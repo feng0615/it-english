@@ -196,6 +196,7 @@
 
     .link-heading {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
       min-width: 0;
@@ -709,12 +710,19 @@
       <div>
         <div class="title-line">
           <h1 id="page-title">常用連結，一頁收好。</h1>
-          <span class="version-badge">版本v1.7.0</span>
+          <span class="version-badge">版本v1.8.0</span>
           <details class="version-changelog">
             <summary>更新日誌</summary>
             <div class="version-changelog-panel">
               <p class="version-changelog-title">版本異動紀錄</p>
               <ol class="version-changelog-list">
+                <li>
+                  <div class="version-changelog-entry-header">
+                    <strong class="version-changelog-version">v1.8.0</strong>
+                    <time class="version-changelog-date" datetime="2026-12-14">2026-12-14</time>
+                  </div>
+                  <p>新增授權將快速連結直接存入 quick-links.json。</p>
+                </li>
                 <li>
                   <div class="version-changelog-entry-header">
                     <strong class="version-changelog-version">v1.7.0</strong>
@@ -847,6 +855,7 @@
         <div class="section-heading">
           <div class="link-heading">
             <h2 id="links-heading">快速連結</h2>
+            <button class="button" id="connect-file-button" type="button" disabled="">連結 quick-links.json</button>
             <button class="button button-primary" id="open-form-button" type="button" disabled="">新增快速連結</button>
           </div>
           <span class="link-count" id="link-count">0 個連結</span>
@@ -862,6 +871,7 @@
           </section>
         </div>
         <p class="empty-state" id="empty-state" hidden="">目前沒有快速連結，請點選「新增快速連結」按鈕建立第一個連結。</p>
+        <p class="status" id="storage-status" role="status" aria-live="polite"></p>
         <p class="status" id="list-status" role="status" aria-live="polite"></p>
       </section>
     </div>
@@ -902,7 +912,7 @@
               <button class="button button-icon" id="cancel-button" type="button" aria-label="取消編輯" title="取消編輯" hidden=""></button>
             </div>
           </fieldset>
-          <p class="form-note">支援 HTTP／HTTPS、本機網址（如 file:///... 或 C:\...），或同資料夾內的相對連結。連結設定儲存在目前瀏覽器設定檔，不會同步到其他瀏覽器或裝置。</p>
+          <p class="form-note">支援 HTTP／HTTPS、本機網址（如 file:///... 或 C:\...），或同資料夾內的相對連結。連結預設儲存在目前瀏覽器；授權 quick-links.json 後會直接寫入該檔案。GitHub Pages 網站仍需提交並發布檔案才能更新線上版本。</p>
           <p class="status" id="form-status" role="status" aria-live="polite"></p>
         </form>
       </section>
@@ -912,6 +922,10 @@
   <script>
     (() => {
       const storageKey = "traveling-plan.quick-links.v1";
+      const FILE_HANDLE_DB_NAME = "traveling-plan.quick-links";
+      const FILE_HANDLE_STORE_NAME = "handles";
+      const FILE_HANDLE_KEY = "quick-links-json";
+      const JSON_FILE_NAME = "quick-links.json";
       const linkLists = {
         left: document.getElementById("link-list-left"),
         right: document.getElementById("link-list-right")
@@ -924,8 +938,10 @@
       };
       const emptyState = document.getElementById("empty-state");
       const listStatus = document.getElementById("list-status");
+      const storageStatus = document.getElementById("storage-status");
       const formPanel = document.getElementById("form-panel");
       const openFormButton = document.getElementById("open-form-button");
+      const connectFileButton = document.getElementById("connect-file-button");
       const closeFormButton = document.getElementById("close-form-button");
       const form = document.getElementById("link-form");
       const fields = document.getElementById("link-fields");
@@ -943,6 +959,11 @@
       let formModalOpener = null;
       let draggedLinkId = null;
       let isReady = false;
+      let fileHandle = null;
+      let pendingFileHandle = null;
+      let isPersisting = false;
+      const fileAccessAvailable = typeof window.showOpenFilePicker === "function"
+        && "indexedDB" in window;
 
       function getSafeUrl(value) {
         if (typeof value !== "string") {
@@ -1043,13 +1064,289 @@
         element.classList.toggle("status-error", isError);
       }
 
-      function persistLinks(nextLinks, statusElement) {
+      function openHandleDatabase() {
+        return new Promise((resolve, reject) => {
+          const request = window.indexedDB.open(FILE_HANDLE_DB_NAME, 1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains(FILE_HANDLE_STORE_NAME)) {
+              request.result.createObjectStore(FILE_HANDLE_STORE_NAME);
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error("無法開啟檔案授權資料庫。"));
+        });
+      }
+
+      async function loadSavedFileHandle() {
+        const database = await openHandleDatabase();
+        return new Promise((resolve, reject) => {
+          const transaction = database.transaction(FILE_HANDLE_STORE_NAME, "readonly");
+          const request = transaction.objectStore(FILE_HANDLE_STORE_NAME).get(FILE_HANDLE_KEY);
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error || new Error("無法讀取已授權的檔案。"));
+          transaction.oncomplete = () => database.close();
+          transaction.onerror = () => {
+            database.close();
+            reject(transaction.error || new Error("無法讀取已授權的檔案。"));
+          };
+        });
+      }
+
+      async function saveFileHandle(handle) {
+        const database = await openHandleDatabase();
+        return new Promise((resolve, reject) => {
+          const transaction = database.transaction(FILE_HANDLE_STORE_NAME, "readwrite");
+          transaction.objectStore(FILE_HANDLE_STORE_NAME).put(handle, FILE_HANDLE_KEY);
+          transaction.oncomplete = () => {
+            database.close();
+            resolve();
+          };
+          transaction.onerror = () => {
+            database.close();
+            reject(transaction.error || new Error("無法記住檔案授權。"));
+          };
+          transaction.onabort = () => {
+            database.close();
+            reject(transaction.error || new Error("無法記住檔案授權。"));
+          };
+        });
+      }
+
+      async function readLinksFromFile(handle) {
+        if (handle.name !== JSON_FILE_NAME) {
+          throw new Error("請選取 quick-links.json。");
+        }
+
+        const file = await handle.getFile();
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed)) {
+          throw new Error("JSON 檔案格式不正確。");
+        }
+        return parsed.map(normalizeLink);
+      }
+
+      async function writeLinksToFile(handle, nextLinks) {
+        if (handle.name !== JSON_FILE_NAME) {
+          throw new Error("請選取 quick-links.json。");
+        }
+
+        const writable = await handle.createWritable();
         try {
-          localStorage.setItem(storageKey, JSON.stringify(nextLinks));
-          return true;
+          await writable.write(`${JSON.stringify(nextLinks, null, 2)}\n`);
+          await writable.close();
+        } catch (error) {
+          await writable.abort();
+          throw error;
+        }
+      }
+
+      function linksAreEqual(first, second) {
+        return JSON.stringify(first) === JSON.stringify(second);
+      }
+
+      function updateFileButton() {
+        connectFileButton.textContent = pendingFileHandle
+          ? "重新授權 quick-links.json"
+          : fileHandle ? "更換 quick-links.json" : "連結 quick-links.json";
+      }
+
+      function setPersistenceBusy(isBusy) {
+        isPersisting = isBusy;
+        const needsFileAuthorization = Boolean(pendingFileHandle);
+        fields.disabled = isBusy || !isReady || needsFileAuthorization;
+        openFormButton.disabled = isBusy || !isReady || needsFileAuthorization;
+        closeFormButton.disabled = isBusy;
+        connectFileButton.disabled = isBusy || !isReady || !fileAccessAvailable;
+        document.querySelectorAll(".link-actions button").forEach(button => {
+          button.disabled = isBusy || needsFileAuthorization;
+        });
+      }
+
+      async function connectToJsonFile() {
+        if (!fileAccessAvailable) {
+          setStatus(storageStatus, "此瀏覽器不支援直接寫入檔案，資料仍保存在目前瀏覽器。", true);
+          return;
+        }
+
+        let handle = pendingFileHandle;
+        const isNewSelection = !handle;
+        let cacheWriteFailed = false;
+        try {
+          if (!handle) {
+            const [selectedHandle] = await window.showOpenFilePicker({
+              multiple: false,
+              types: [{
+                description: "JSON 檔案",
+                accept: { "application/json": [".json"] }
+              }]
+            });
+            handle = selectedHandle;
+          }
+
+          if (handle.name !== JSON_FILE_NAME) {
+            throw new Error("請選取 quick-links.json。");
+          }
+
+          const permission = await handle.requestPermission({ mode: "readwrite" });
+          if (permission !== "granted") {
+            pendingFileHandle = handle;
+            updateFileButton();
+            setStatus(storageStatus, "尚未取得 quick-links.json 寫入授權；請重新授權後再修改連結。", true);
+            return;
+          }
+
+          const fileLinks = await readLinksFromFile(handle);
+          if (isNewSelection) {
+            const confirmed = window.confirm(
+              `目前瀏覽器有 ${links.length} 個連結，選取的 quick-links.json 有 ${fileLinks.length} 個連結。確定以目前瀏覽器資料覆寫檔案？`
+            );
+            if (!confirmed) {
+              return;
+            }
+            await writeLinksToFile(handle, links);
+          } else if (!linksAreEqual(links, fileLinks)) {
+            const useFileContents = window.confirm(
+              "目前瀏覽器資料與 quick-links.json 不同。按「確定」載入 JSON 檔內容；按「取消」以目前瀏覽器資料覆寫 JSON 檔。"
+            );
+            if (useFileContents) {
+              links = fileLinks;
+              renderLinks();
+            } else {
+              await writeLinksToFile(handle, links);
+            }
+            try {
+              localStorage.setItem(storageKey, JSON.stringify(links));
+            } catch {
+              cacheWriteFailed = true;
+            }
+          }
+
+          fileHandle = handle;
+          pendingFileHandle = null;
+          updateFileButton();
+          let handleRemembered = true;
+          try {
+            await saveFileHandle(handle);
+          } catch {
+            handleRemembered = false;
+          }
+          if (!handleRemembered) {
+            setStatus(storageStatus, "已連結 quick-links.json；目前頁面可直接存檔，但下次開啟時需重新選取。", true);
+          } else if (cacheWriteFailed) {
+            setStatus(storageStatus, "已連結 quick-links.json，但瀏覽器備援資料更新失敗。", true);
+          } else {
+            setStatus(storageStatus, "已連結 quick-links.json；後續異動會直接存入該檔案。");
+          }
+          setStatus(listStatus, `已將 ${links.length} 個連結同步至 quick-links.json。`);
+        } catch (error) {
+          if (error?.name === "AbortError") {
+            return;
+          }
+          setStatus(storageStatus, "無法連結 quick-links.json；請確認檔名、JSON 格式與寫入權限。", true);
+        }
+      }
+
+      async function restoreSavedFileHandle() {
+        if (!fileAccessAvailable) {
+          connectFileButton.disabled = true;
+          setStatus(storageStatus, "此瀏覽器不支援直接寫入檔案；資料保存在目前瀏覽器。", true);
+          return;
+        }
+
+        try {
+          const handle = await loadSavedFileHandle();
+          if (!handle) {
+            setStatus(storageStatus, "目前資料保存在此瀏覽器；連結 quick-links.json 後可直接存檔。");
+            return;
+          }
+
+          pendingFileHandle = handle;
+          updateFileButton();
+          const permission = await handle.queryPermission({ mode: "readwrite" });
+          if (permission !== "granted") {
+            setStatus(storageStatus, "quick-links.json 已記錄；請點擊重新授權後繼續直接存檔。");
+            return;
+          }
+
+          const fileLinks = await readLinksFromFile(handle);
+          let cacheWriteFailed = false;
+          if (!linksAreEqual(links, fileLinks)) {
+            const useFileContents = window.confirm(
+              "目前瀏覽器資料與 quick-links.json 不同。按「確定」載入 JSON 檔內容；按「取消」以目前瀏覽器資料覆寫 JSON 檔。"
+            );
+            if (useFileContents) {
+              links = fileLinks;
+              renderLinks();
+            } else {
+              await writeLinksToFile(handle, links);
+            }
+            try {
+              localStorage.setItem(storageKey, JSON.stringify(links));
+            } catch {
+              cacheWriteFailed = true;
+            }
+          }
+
+          fileHandle = handle;
+          pendingFileHandle = null;
+          updateFileButton();
+          setStatus(
+            storageStatus,
+            cacheWriteFailed
+              ? "已連結 quick-links.json，但瀏覽器備援資料更新失敗。"
+              : "已連結 quick-links.json；後續異動會直接存入該檔案。",
+            cacheWriteFailed
+          );
         } catch {
-          setStatus(statusElement, "無法儲存快速連結，請確認瀏覽器允許本機儲存。", true);
+          fileHandle = null;
+          setStatus(storageStatus, "無法恢復 quick-links.json 授權；請重新選取檔案。", true);
+          pendingFileHandle = null;
+          updateFileButton();
+        }
+      }
+
+      async function persistLinks(nextLinks, statusElement) {
+        if (isPersisting) {
+          setStatus(statusElement, "另一筆資料正在存檔，請稍後再試。", true);
           return false;
+        }
+
+        if (pendingFileHandle) {
+          setStatus(statusElement, "請先重新授權 quick-links.json，避免只存入瀏覽器。", true);
+          return false;
+        }
+
+        setPersistenceBusy(true);
+        try {
+          if (fileHandle) {
+            try {
+              await writeLinksToFile(fileHandle, nextLinks);
+            } catch {
+              pendingFileHandle = fileHandle;
+              fileHandle = null;
+              updateFileButton();
+              setStatus(storageStatus, "無法寫入 quick-links.json；請重新授權檔案或重新選取。", true);
+              setStatus(statusElement, "存檔失敗，變更未套用。", true);
+              return false;
+            }
+
+            try {
+              localStorage.setItem(storageKey, JSON.stringify(nextLinks));
+            } catch {
+              setStatus(storageStatus, "quick-links.json 已存檔，但瀏覽器備援資料更新失敗。", true);
+            }
+            return true;
+          }
+
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(nextLinks));
+            return true;
+          } catch {
+            setStatus(statusElement, "無法儲存快速連結，請確認瀏覽器允許本機儲存。", true);
+            return false;
+          }
+        } finally {
+          setPersistenceBusy(false);
         }
       }
 
@@ -1158,6 +1455,10 @@
           editButton.addEventListener("click", () => beginEdit(link, editButton));
           deleteButton.addEventListener("click", () => deleteLink(link));
           item.addEventListener("dragstart", event => {
+            if (isPersisting || pendingFileHandle) {
+              event.preventDefault();
+              return;
+            }
             if (event.target.closest("button")) {
               event.preventDefault();
               return;
@@ -1186,7 +1487,7 @@
               card.classList.remove("is-drop-target");
             }
           });
-          item.addEventListener("drop", event => {
+          item.addEventListener("drop", async event => {
             event.preventDefault();
             event.stopPropagation();
             const sourceId = event.dataTransfer?.getData("text/plain") || draggedLinkId;
@@ -1194,7 +1495,7 @@
               return;
             }
             const bounds = card.getBoundingClientRect();
-            reorderLinks(sourceId, link.id, event.clientY > bounds.top + bounds.height / 2, link.column);
+            await reorderLinks(sourceId, link.id, event.clientY > bounds.top + bounds.height / 2, link.column);
           });
           item.addEventListener("dragend", () => {
             draggedLinkId = null;
@@ -1264,8 +1565,8 @@
         openFormModal(opener);
       }
 
-      function reorderLinks(sourceId, targetId, insertAfter, targetColumn) {
-        if (sourceId === targetId) {
+      async function reorderLinks(sourceId, targetId, insertAfter, targetColumn) {
+        if (isPersisting || pendingFileHandle || sourceId === targetId) {
           return;
         }
 
@@ -1296,7 +1597,7 @@
           return;
         }
 
-        if (!persistLinks(nextLinks, listStatus)) {
+        if (!await persistLinks(nextLinks, listStatus)) {
           return;
         }
 
@@ -1306,7 +1607,10 @@
         });
         links = nextLinks;
         renderLinks();
-        setStatus(listStatus, "已調整順序並儲存至目前瀏覽器。");
+        setStatus(
+          listStatus,
+          fileHandle ? "已調整順序並存入 quick-links.json。" : "已調整順序並儲存至目前瀏覽器。"
+        );
       }
 
       for (const column of linkColumns) {
@@ -1325,26 +1629,26 @@
             column.classList.remove("is-drop-target");
           }
         });
-        column.addEventListener("drop", event => {
+        column.addEventListener("drop", async event => {
           event.preventDefault();
           if (event.target.closest(".link-card")) {
             return;
           }
           const sourceId = event.dataTransfer?.getData("text/plain") || draggedLinkId;
           if (sourceId) {
-            reorderLinks(sourceId, null, false, column.dataset.column);
+            await reorderLinks(sourceId, null, false, column.dataset.column);
           }
           column.classList.remove("is-drop-target");
         });
       }
 
-      function deleteLink(link) {
+      async function deleteLink(link) {
         if (!window.confirm(`確定要刪除「${link.title}」嗎？`)) {
           return;
         }
 
         const nextLinks = links.filter(item => item.id !== link.id);
-        if (!persistLinks(nextLinks, listStatus)) {
+        if (!await persistLinks(nextLinks, listStatus)) {
           return;
         }
 
@@ -1353,10 +1657,13 @@
           resetForm();
         }
         renderLinks();
-        setStatus(listStatus, "已刪除快速連結並儲存至目前瀏覽器。");
+        setStatus(
+          listStatus,
+          fileHandle ? "已刪除快速連結並存入 quick-links.json。" : "已刪除快速連結並儲存至目前瀏覽器。"
+        );
       }
 
-      form.addEventListener("submit", event => {
+      form.addEventListener("submit", async event => {
         event.preventDefault();
         const title = titleInput.value.trim();
         const url = getSafeUrl(urlInput.value);
@@ -1392,7 +1699,7 @@
             : [...links.filter(link => link.id !== editingId), savedLink]
           : [...links, savedLink];
 
-        if (!persistLinks(nextLinks, formStatus)) {
+        if (!await persistLinks(nextLinks, formStatus)) {
           return;
         }
 
@@ -1400,7 +1707,9 @@
         renderLinks();
         setStatus(
           listStatus,
-          `${wasEditing ? "已更新" : "已新增"}快速連結，並儲存至目前瀏覽器。`
+          fileHandle
+            ? `${wasEditing ? "已更新" : "已新增"}快速連結，並存入 quick-links.json。`
+            : `${wasEditing ? "已更新" : "已新增"}快速連結，並儲存至目前瀏覽器。`
         );
         closeFormModal();
       });
@@ -1412,15 +1721,26 @@
         resetForm();
         openFormModal(openFormButton);
       });
+      connectFileButton.addEventListener("click", async () => {
+        if (isPersisting) {
+          return;
+        }
+        setPersistenceBusy(true);
+        try {
+          await connectToJsonFile();
+        } finally {
+          setPersistenceBusy(false);
+        }
+      });
       closeFormButton.addEventListener("click", closeFormModal);
       cancelButton.addEventListener("click", closeFormModal);
       formPanel.addEventListener("click", event => {
-        if (event.target === formPanel) {
+        if (!isPersisting && event.target === formPanel) {
           closeFormModal();
         }
       });
       window.addEventListener("keydown", event => {
-        if (!formPanel.classList.contains("active")) {
+        if (!formPanel.classList.contains("active") || isPersisting) {
           return;
         }
 
@@ -1448,12 +1768,14 @@
       async function initializeLinks() {
         try {
           links = await loadLinks();
-          isReady = true;
-          openFormButton.disabled = false;
           renderLinks();
+          await restoreSavedFileHandle();
+          isReady = true;
+          setPersistenceBusy(false);
         } catch {
           fields.disabled = true;
           openFormButton.disabled = true;
+          connectFileButton.disabled = true;
           setStatus(listStatus, "無法讀取快速連結；請確認以 HTTP／HTTPS 開啟頁面，並檢查 quick-links.json 與本機儲存資料。", true);
         }
 
